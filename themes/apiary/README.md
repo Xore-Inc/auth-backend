@@ -19,5 +19,10 @@ pinned by content hash in `theme.lock`.
 - `email/` replaces the one bare upstream shell (`html/template.ftl`) with a
   table layout in the same colours as literal values.
 
+Files below `resources/` are named after their content
+(`login-1a2b3c4d.css`), because browsers keep them for 30 days under their
+address; `.github/scripts/theme-names.py --write` renames after an edit. The
+names above are given without the hash. Install the directory as a whole.
+
 Prefer inherited templates. No authenticator, credential, session,
 authorization, or recovery logic belongs here.

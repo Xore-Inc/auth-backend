@@ -38,8 +38,9 @@ that shell with its navigation.
   scan (it must stay black on white in both modes) and the mail shell, which
   has no custom properties and repeats the roles' values as literals.
 - **Taking over a new version.** Copy the dashboard's
-  `public/brand/verbatim/tokens.css` to `login/resources/css/` and
-  `account/resources/css/`, update its hash and the commit in
+  `public/brand/verbatim/tokens.css` over the `tokens-*.css` in
+  `login/resources/css/` and `account/resources/css/`, run
+  `.github/scripts/theme-names.py --write`, update its hash and the commit in
   `themes/apiary/theme.lock` (the same for the mark, the favicon, the fonts
   and the wordmark picture for mail), then run the regression suite and look
   at the pictures.
@@ -59,6 +60,27 @@ that shell with its navigation.
 - **Typefaces.** Schibsted Grotesk and Atkinson Hyperlegible Mono (SIL OFL
   1.1), served from the theme itself (`fonts/`, declared in `css/fonts.css`).
   A code that is typed is set in the mono face.
+
+## File names carry their content (#124)
+
+Keycloak serves a theme file under an address that stays the same when only
+the theme changes (`/resources/<tag>/login/apiary/css/...`) and lets it be
+kept for 30 days. A file changed under its old name is therefore not fetched
+by anyone who has been there, nor by the delivery network: they get the new
+page with the old styles and script. So every file below `*/resources/` is
+named after its content: `login-1a2b3c4d.css`.
+
+- After editing such a file (keep its name, or drop the hash) run
+  `.github/scripts/theme-names.py --write`. It renames the file and the
+  references in `theme.properties`, the stylesheets, the mail shell and
+  `theme.lock`. Without `--write` it checks, as CI does.
+- `login/theme.properties` declares the favicon (`favicons.apiary=`):
+  otherwise the parent's template asks for `img/favicon.ico` by that name.
+- `test/specs/theme-upgrade.spec.ts` visits the old theme and then this one
+  with the same browser cache, against a Keycloak that lets files be kept as
+  production does.
+- A mail already sent names the wordmark it was sent with; after the picture
+  changes, such a mail shows its text in place of the picture.
 
 ## Deployment contract
 
@@ -131,12 +153,16 @@ image+digest, mounting `themes/apiary` read-only and importing
 the real realm's key settings: registration off, TOTP mandatory, no SSO
 providers). No production credentials or external IdPs are involved.
 
+A second instance, `keycloak-cached` (port 8181), keeps theme files as
+production does and serves `test/upgrade-themes/`, which
+`theme-upgrade.spec.ts` fills from git.
+
 Run locally:
 
 ```bash
 cd test
 docker compose -f docker-compose.test.yml up -d
-# wait for it healthy: docker inspect test-keycloak-1 --format '{{.State.Health.Status}}'
+# wait for both healthy: docker inspect test-keycloak-1 test-keycloak-cached-1 --format '{{.State.Health.Status}}'
 npm ci
 npx playwright install chromium
 npx playwright test                    # all six viewport tiers
