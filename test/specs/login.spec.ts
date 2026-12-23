@@ -2,6 +2,7 @@ import { test, expect, Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import * as OTPAuth from 'otpauth';
 import { adminToken } from '../realm-admin';
+import { machineFonts, useFixedArabicFont } from '../arabic-font';
 
 const REALM = 'test-apiary';
 const CLIENT_ID = 'theme-test-client';
@@ -828,6 +829,9 @@ test.describe('#107 RTL / 200% zoom / forced-colors', () => {
       await page.waitForSelector('#username');
 
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+      await useFixedArabicFont(page);
+      // #119: no glyph of this page comes from the machine's own fonts.
+      expect(await machineFonts(page)).toEqual([]);
       // Same overflow/centering criteria the LTR shell test applies (#104)
       // -- dir=rtl must not introduce a horizontal scrollbar or an
       // off-center card.
