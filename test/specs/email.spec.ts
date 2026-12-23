@@ -43,7 +43,11 @@ async function waitForMessageTo(request: APIRequestContext, mailbox: string, tim
 // have no wrapper to theme, confirmed against the real base/email source).
 function htmlPart(message: any): string {
   const raw: string = message.Content.Body;
-  const sections = raw.split(/\r?\n--[^\r\n]*\r?\n/);
+  // The closing boundary ("--…--") is the body's last line and has no line
+  // break after it. Split on it as well: otherwise it stays on the end of
+  // the HTML part and is drawn under the message in every picture, where no
+  // mail reader shows it.
+  const sections = raw.split(/\r?\n--[^\r\n]*(?:\r?\n|$)/);
   const htmlSection = sections.find((s) => /^Content-Type: text\/html/im.test(s));
   if (!htmlSection) throw new Error('no text/html MIME part found in message body');
   const body = htmlSection.replace(/^[\s\S]*?\r?\n\r?\n/, '');

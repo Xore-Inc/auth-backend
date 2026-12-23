@@ -159,6 +159,14 @@ pale grey counts as the paper beside it): when the whole look was replaced
 in 2026-12, the old account pictures still passed against the new pages.
 After a change of the look, always regenerate with `=all`.
 
+One picture depends on the machine it is taken on: `login-rtl.png`. The
+theme's typefaces carry Latin only, so the Arabic text is set in whatever
+Arabic font the system has, and a bolder one wraps the title into two lines.
+The stored pictures of the two tiers where that exceeds the 2 % (desktop-1440,
+tablet-820) are the ones the CI runner draws, taken from its report; a local
+run on a machine with another Arabic font fails on exactly those two, and
+that failure says nothing about the page. Do not regenerate them locally.
+
 This suite already caught two real bugs no static review had (both fixed
 in the same change that added the suite): `#kc-header-wrapper`'s title text
 was fully invisible in light mode (keycloak.v2's own `styles.css` sets
