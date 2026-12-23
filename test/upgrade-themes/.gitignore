@@ -1,0 +1,3 @@
+# Filled by specs/theme-upgrade.spec.ts; mounted as the themes of keycloak-cached.
+*
+!.gitignore

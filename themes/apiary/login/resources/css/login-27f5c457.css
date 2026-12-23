@@ -116,7 +116,7 @@ html.login-pf body {
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
-  background: url(../img/apiary-mark.svg) center / contain no-repeat;
+  background: url(../img/apiary-mark-57cdf9ef.svg) center / contain no-repeat;
 }
 /* The administration realm names the identity provider itself: as a word
  * beside the mark, not as its picture. */

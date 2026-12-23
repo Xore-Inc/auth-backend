@@ -53,3 +53,31 @@ services:
       interval: 3s
       timeout: 5s
       retries: 40
+
+  # #124: the same Keycloak with production's cache time for theme files (30
+  # days), for specs/theme-upgrade.spec.ts. That test puts one theme after
+  # another into upgrade-themes/apiary/ and visits them on this one address,
+  # as a visitor does after an install. The server's own theme caches stay off,
+  # so a new directory counts without a restart.
+  keycloak-cached:
+    # Keep this in sync with the service above and keycloak.lock.
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: test-only-not-a-real-secret
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+      KC_SPI_THEME_STATIC_MAX_AGE: "2592000"
+      KC_SPI_THEME_CACHE_THEMES: "false"
+      KC_SPI_THEME_CACHE_TEMPLATES: "false"
+    ports:
+      - "127.0.0.1:8181:8080"
+    volumes:
+      - ./upgrade-themes:/opt/keycloak/themes:ro
+      - ./fixtures/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && echo -e 'GET /realms/test-apiary/.well-known/openid-configuration HTTP/1.1\\r\\nhost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q '200 OK'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
