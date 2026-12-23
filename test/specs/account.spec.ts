@@ -142,7 +142,10 @@ test.describe('Personal info (#91)', () => {
           const brand = page.locator('.pf-v5-c-masthead img').first();
           await expect(brand).toHaveAttribute('src', /apiary-mark\.svg$/);
           const brandSize = await brand.evaluate((el: HTMLImageElement) => ({ w: el.naturalWidth, h: el.naturalHeight }));
-          expect(brandSize, 'brand mark must actually decode, not just have a src').toEqual({ w: 64, h: 64 });
+          // The mark is the dashboard's own file, a square without a size of
+          // its own: the browser gives it a default one, never zero.
+          expect(brandSize.w, 'brand mark must actually decode, not just have a src').toBeGreaterThan(0);
+          expect(brandSize.h, 'the mark is a square').toBe(brandSize.w);
 
           const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
           expect(hasOverflow, `${viewport.name} must not overflow horizontally`).toBe(false);
@@ -322,33 +325,13 @@ test.describe('Mobile sidebar toggle (#91)', () => {
 // this fails here (with the exact selector that broke) instead of the
 // theme silently rendering unstyled PatternFly defaults again, the same
 // class of bug this suite's masthead/toolbar checks above found live.
-// Selectors real, confirmed live not to be reachable from any page this
-// realm's enabled features can actually render, so a zero match for these
-// specifically is not a compatibility signal:
-//   .pf-v5-c-nav__section-title -- only renders for a second-level nav
-//     section (Groups/Resources), both realm-feature-gated and disabled in
-//     this fixture -- a known, already-documented gap from #111 itself.
-//   .pf-v5-c-card, .pf-v5-c-card__title, .pf-v5-c-check__label,
-//   .pf-v5-c-input-group, .pf-m-control -- account.css's own header
-//     comment keeps these identical to login.css's values "for
-//     consistency", but every credential-editing action this realm exposes
-//     (password change included -- confirmed live: clicking "Update" on
-//     the password credential redirects out to the *login* theme's
-//     UPDATE_PASSWORD required-action page, not a form rendered inside the
-//     account console SPA) redirects to the login theme instead of
-//     rendering one of these components here. Real, currently-dead
-//     defensive CSS, not a broken selector -- distinct from the
-//     `.pf-v5-c-table` rules #91 found and removed, which were dead
-//     because they targeted a component this Keycloak version never uses
-//     at all, not because the state that would use them is unreachable.
-const KNOWN_UNREACHABLE_SELECTORS = new Set([
-  '.pf-v5-c-nav__section-title',
-  '.pf-v5-c-card',
-  '.pf-v5-c-card__title',
-  '.pf-v5-c-check__label',
-  '.pf-v5-c-input-group',
-  '.pf-m-control',
-]);
+// Selectors that are real but stand in a state no page of this suite
+// reaches, so a zero match for these is not a compatibility signal:
+//   .pf-v5-c-modal-box, .pf-v5-c-backdrop -- a dialog opens only before an
+//     act that takes something away (removing a credential, signing out
+//     the other devices); the suite performs none.
+//   .pf-m-warning -- a kind of message these pages do not produce here.
+const KNOWN_UNREACHABLE_SELECTORS = new Set(['.pf-v5-c-modal-box', '.pf-v5-c-backdrop', '.pf-m-warning']);
 
 test.describe('Account theme DOM-hook compatibility (#91, #101 analogue)', () => {
   test('every account.css selector matches a real element on a visited page', async ({ page, baseURL }) => {
@@ -377,6 +360,13 @@ test.describe('Account theme DOM-hook compatibility (#91, #101 analogue)', () =>
 
     await login(page, baseURL!, 'test-user-consent');
     await visit();
+    // The account menu is in the page only while it is open (.pf-v5-c-menu).
+    const directToggle = page.locator('[data-testid="options-toggle"]');
+    const menuToggle = (await directToggle.isVisible()) ? directToggle : page.locator('[data-testid="options-kebab-toggle"]');
+    await menuToggle.click();
+    await expect(page.locator('.pf-v5-c-menu')).toBeVisible();
+    await visit();
+    await page.keyboard.press('Escape');
     // Validation/error state -- .pf-v5-c-alert.pf-m-danger and the
     // .pf-m-error helper-text selectors only render here.
     await page.locator('#email').fill('');

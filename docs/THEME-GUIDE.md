@@ -21,6 +21,45 @@ Prefer inherited upstream templates and small resource overrides; copied
 FreeMarker templates must be reviewed again whenever the pinned Keycloak
 version changes.
 
+## The look
+
+The theme wears the dashboard's look ("Verbatim", `Xore-Inc/apiary-dashboard`,
+`DESIGN.md` there): paper and ink, thin rules, straight corners, no shadow,
+red only for an error, links underlined, the mark in the bar. The sign-in
+page is the dashboard's shell before anyone is in it; the account pages are
+that shell with its navigation.
+
+- **Roles, not colours.** Every colour in `login.css` and `account.css` is a
+  role from `css/tokens.css` (`--apiary-paper`, `--apiary-ink`, ...), the file
+  the dashboard generates from its theme. It carries light, dark
+  (`light-dark()`, following `color-scheme`) and more contrast
+  (`prefers-contrast: more`). Never edit it here and never write a literal
+  colour beside it; the one exception is the white ground of the picture to
+  scan (it must stay black on white in both modes) and the mail shell, which
+  has no custom properties and repeats the roles' values as literals.
+- **Taking over a new version.** Copy the dashboard's
+  `public/brand/verbatim/tokens.css` to `login/resources/css/` and
+  `account/resources/css/`, update its hash and the commit in
+  `themes/apiary/theme.lock` (the same for the mark, the favicon, the fonts
+  and the wordmark picture for mail), then run the regression suite and look
+  at the pictures.
+- **PatternFly is answered, not replaced.** The parent's own sheets stay;
+  the look sets PatternFly's variables to the roles and adds the few rules
+  its variables do not reach. `html:root` carries the answers, so they hold
+  under PatternFly's dark class as well.
+- **Light and dark.** The pages follow the system until a reader chooses a
+  mode with the switch in the bar (`xore-auth.js`, stored as `apiary-mode`
+  in the browser); the choice sets `data-theme` on `<html>` and PatternFly's
+  own dark class. Without JavaScript the pages follow the system.
+- **Words the look adds.** Two lines are set by `login.css`, because the
+  parent has no place for them: the question the product answers ("How far
+  did they get?") over the title of the pages where one signs in, and under
+  every form what this door is ("One sign-on for every service behind the
+  gate. Protected · all activity logged").
+- **Typefaces.** Schibsted Grotesk and Atkinson Hyperlegible Mono (SIL OFL
+  1.1), served from the theme itself (`fonts/`, declared in `css/fonts.css`).
+  A code that is typed is set in the mono face.
+
 ## Deployment contract
 
 - APIARY owns the pinned Keycloak version and mounts this directory read-only.
@@ -107,11 +146,18 @@ docker compose -f docker-compose.test.yml down -v
 
 Baseline screenshots live under `test/specs/login.spec.ts-snapshots/`, one
 per viewport project. Updating a baseline is a real content decision, not a
-formality — regenerate with `npx playwright test --update-snapshots`, then
+formality — regenerate with `npx playwright test --update-snapshots=all` on
+a fresh realm (`down -v`, `up -d`; the suite changes its users), then
 **look at the diff in the actual PNG**, not just accept it, and say in the
 PR which Xore/Keycloak pin (if any) motivated the change (#102's own
 acceptance criterion). CI uploads the HTML report (including before/after/
 diff images on any failure) as a workflow artifact.
+
+`--update-snapshots` without `=all` rewrites a picture only when the
+comparison fails, and the comparison is lenient (2 % of the pixels, and a
+pale grey counts as the paper beside it): when the whole look was replaced
+in 2026-12, the old account pictures still passed against the new pages.
+After a change of the look, always regenerate with `=all`.
 
 This suite already caught two real bugs no static review had (both fixed
 in the same change that added the suite): `#kc-header-wrapper`'s title text
@@ -120,7 +166,8 @@ was fully invisible in light mode (keycloak.v2's own `styles.css` sets
 override), and the vendored `xore-theme.css` was pulling Fira Sans/Space
 Grotesk/Fira Code from Google Fonts on every page load — a real violation
 of the no-CDN deployment contract above, patched out with the removal
-documented in `keycloak.lock`.
+documented in `keycloak.lock`. (That sheet is gone since the look was
+replaced; the suite's check for outside requests stays.)
 
 Not yet covered here (tracked in `docs/PAGE-MATRIX.md` as open, not
 silently untested): WebAuthn/passkey ceremonies, `select-authenticator`,

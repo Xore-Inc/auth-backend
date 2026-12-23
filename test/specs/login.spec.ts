@@ -262,9 +262,10 @@ test.describe('login page shell (#104 geometry, #98 branding)', () => {
     const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
     expect(parseFloat(shellWidth)).toBeGreaterThan(viewportWidth * 0.9);
 
-    // Card capped at 384px (#104's historical max-w-sm parity).
+    // One column, capped at 27rem (432px at the default text size): the
+    // form never stretches over a wide screen.
     const cardWidth = await page.locator('.pf-v5-c-login__main').evaluate((el) => el.getBoundingClientRect().width);
-    expect(cardWidth).toBeLessThanOrEqual(384);
+    expect(cardWidth).toBeLessThanOrEqual(432);
 
     // No horizontal overflow at this viewport (#104/#102 shared criterion).
     const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -380,6 +381,100 @@ test.describe('#114 hover/focus/disabled/loading state coverage', () => {
     expect(disabledRightAfterClick, 'submit button must be disabled synchronously on submit, before the response even comes back').toBe(true);
     release();
     await page.waitForLoadState('networkidle');
+  });
+});
+
+// The two pages the real realm shows: its browser flow asks for the username
+// (login-username.ftl) and then for the password (login-password.ftl), each
+// rendered by Keycloak itself, where the default flow of the other tests
+// keeps both on one page. global-setup.ts gives this one client that flow.
+test.describe('username first, as the real realm signs in', () => {
+  test('the username page and the password page carry the look and fit the screen', async ({ page, baseURL }) => {
+    const health = await trackPageHealth(page, baseURL!);
+    await page.goto(authUrl(baseURL!, 'theme-test-username-first-client'));
+    await expect(page.locator('#username')).toBeVisible();
+    await expect(page.locator('#password')).toHaveCount(0);
+    // The question the product answers stands over the title.
+    const tagline = () => page.locator('.pf-v5-c-login__main-header').evaluate((el) => getComputedStyle(el, '::before').content);
+    expect(await tagline()).toBe('"How far did they get?"');
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+    expect(await fits(), 'the username page is no wider than the screen').toBe(true);
+    await expect(page).toHaveScreenshot('username-first-username.png');
+
+    await page.locator('#username').fill('test-user-no-totp');
+    await submit(page);
+    // Keycloak's own second page: the name as given with a way back, and
+    // the password alone. xore-auth.js stages nothing here.
+    await expect(page.locator('#password')).toBeVisible();
+    await expect(page.locator('.kc-signing-in-as')).toHaveCount(0);
+    await expect(page.locator('#reset-login')).toBeVisible();
+    expect(await tagline()).toBe('"How far did they get?"');
+    // The hint on the way-back button is in the page while hidden; beside
+    // the button it made a phone's page wider than its screen.
+    expect(await fits(), 'the password page is no wider than the screen').toBe(true);
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+    await expect(page).toHaveScreenshot('username-first-password.png');
+
+    await page.locator('#password').fill('not-the-password');
+    await submit(page);
+    await expect(page.locator('#input-error-password')).toBeVisible();
+    await expect(page.locator('#kc-attempted-username')).toHaveAccessibleName('Username or email');
+    expect(await fits(), 'the page with an error is no wider than the screen').toBe(true);
+    await expect(page).toHaveScreenshot('username-first-wrong-password.png');
+    await health.assertHealthy();
+  });
+});
+
+// The page follows the system's light or dark mode until a reader chooses
+// one with the switch in the bar; the choice then holds on every page.
+test.describe('light and dark', () => {
+  const PAPER = { light: 'rgb(246, 245, 241)', dark: 'rgb(35, 35, 39)' };
+  for (const system of ['light', 'dark'] as const) {
+    test(`follows a ${system} system, and a choice outlasts it`, async ({ browser, baseURL }) => {
+      const ctx = await browser.newContext({ colorScheme: system });
+      const page = await ctx.newPage();
+      await page.goto(baseURL + authUrl(baseURL!));
+      await page.waitForSelector('#username');
+      const state = () =>
+        page.evaluate(() => ({
+          chosen: document.documentElement.getAttribute('data-theme'),
+          paper: getComputedStyle(document.body).backgroundColor,
+          patternflyDark: document.documentElement.classList.contains('pf-v5-theme-dark'),
+        }));
+      expect(await state()).toEqual({ chosen: null, paper: PAPER[system], patternflyDark: system === 'dark' });
+
+      const other = system === 'dark' ? 'light' : 'dark';
+      const toggle = page.locator('#theme-toggle');
+      await expect(toggle).toHaveText(system === 'dark' ? 'Dark' : 'Light');
+      await toggle.click();
+      await expect(toggle).toHaveText(other === 'dark' ? 'Dark' : 'Light');
+      await expect(toggle).toHaveAttribute('aria-label', `Colour mode: ${other}. Switch to ${system}.`);
+      expect(await state()).toEqual({ chosen: other, paper: PAPER[other], patternflyDark: other === 'dark' });
+
+      await page.reload();
+      await page.waitForSelector('#username');
+      expect(await state(), 'the choice holds after a reload, against the system').toEqual({ chosen: other, paper: PAPER[other], patternflyDark: other === 'dark' });
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+      expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+      await ctx.close();
+    });
+  }
+
+  test('the dark page', async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ colorScheme: 'dark' });
+    const page = await ctx.newPage();
+    await page.goto(baseURL + authUrl(baseURL!, 'theme-test-username-first-client'));
+    await page.waitForSelector('#username');
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+    await expect(page).toHaveScreenshot('username-first-username-dark.png');
+    await page.locator('#username').fill('test-user-no-totp');
+    await submit(page);
+    await page.locator('#password').fill('not-the-password');
+    await submit(page);
+    await expect(page).toHaveScreenshot('username-first-wrong-password-dark.png');
+    await ctx.close();
   });
 });
 

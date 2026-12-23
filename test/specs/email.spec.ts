@@ -72,7 +72,7 @@ test.describe('Branded email theme (#91)', () => {
     // completely bare -- no branding, no header, no styling at all
     // (confirmed against the real upstream source for this pinned release,
     // see themes/apiary/email/html/template.ftl's own header comment).
-    expect(html).toMatch(/resources\/[^/"]+\/email\/apiary\/img\/apiary-lockup-for-light\.png/);
+    expect(html).toMatch(/resources\/[^/"]+\/email\/apiary\/img\/apiary-wordmark\.png/);
     expect(html).toContain('apiary-email-card');
     expect(html).toContain('prefers-color-scheme: dark');
     expect(html).toContain("This message was sent by APIARY.");

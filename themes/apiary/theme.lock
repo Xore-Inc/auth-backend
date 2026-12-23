@@ -1,27 +1,35 @@
-repository=https://github.com/Xore/theme
-commit=f4a739669086ee56aa0690a0cbd8b699fe146df5
-date=2026-08-09T08:31:00+02:00
-source=theme.min.css
-# Local patch (#102): upstream's theme.min.css opens with
-# `@import url("https://fonts.googleapis.com/...")`, pulling the Fira Sans/
-# Space Grotesk/Fira Code webfonts from Google's CDN on every login page
-# load -- a real violation of this repo's own "Assets must work without a
-# CDN or runtime network fetch" deployment contract (docs/THEME-GUIDE.md),
-# and a genuine privacy leak (every visitor's IP reaches Google before
-# they've authenticated to anything). Found live by #102's own
-# no-external-requests test, not by static review.
+# Where the look's files come from. The look is the dashboard's ("Verbatim");
+# nothing here is drawn or chosen in this repository.
 #
-# The @import statement has been stripped from the committed
-# xore-theme.css below (nothing else changed -- verified brace-balanced
-# and byte-identical past the import). Text falls back to each font
-# stack's next entries (system-ui/"Segoe UI" for sans, etc.) instead of
-# the exact custom webfaces; that's an accepted degradation until the
-# fonts are actually self-hosted (real follow-up work, not done here).
+# repository = https://github.com/Xore-Inc/apiary-dashboard
+# commit     = ab6dab5e539aac6c8e9248bfe12d859c40001ac4 (main, 2026-12-23)
 #
-# upstream_sha256 is the pristine file at the commit above, for
-# provenance/drift-tracking against a future re-sync; sha256 is what's
-# actually committed here and what CI's "Verify pinned Xore theme"
-# step checks against -- re-run the same @import-stripping process after
-# any future re-sync from upstream, don't just copy the new file in raw.
-upstream_sha256=5646a0ad18665d337ff85ada62a5faf98e8ce75c372c38673ce13fca266cff82
-sha256=91eb4c9b275646c93a721309b8687590c026e7b57aa526acd29ed62b1a329c54
+# css/tokens.css        public/brand/verbatim/tokens.css, generated there by
+#                       scripts/brand-tokens.ts from the theme's roles. Never
+#                       edited here: take the new file over when the roles
+#                       change, then run the regression suite.
+# img/apiary-mark.svg   public/brand/verbatim/apiary-mark.svg
+# img/favicon.ico       public/favicon.ico, made there from the mark by
+#                       scripts/brand-assets.sh (16, 32 and 48 px)
+# img/apiary-wordmark.png   public/brand/verbatim/apiary-wordmark.svg, drawn
+#                       at three times its size for mail (which does not show
+#                       SVG reliably): rsvg-convert -w 334 -h 72
+# fonts/*.woff2         @fontsource-variable/schibsted-grotesk 5.3.1 and
+#                       @fontsource-variable/atkinson-hyperlegible-mono 5.3.1
+#                       (the dashboard's own packages), files/*-latin-wght-normal
+#                       and *-latin-ext-wght-normal; SIL OFL 1.1, licences beside
+#                       them. css/fonts.css declares them.
+#
+# Keycloak resolves a theme's files per type, so login/ and account/ each hold
+# their own copy of tokens.css, fonts.css, the fonts and the mark; CI compares
+# the copies byte for byte and checks every file below against its hash
+# (.github/workflows/theme.yml: sha256sum --check on this file, from
+# themes/apiary/).
+ffa128da74ba60d729259615fd88f94ff82a8e62bdc501dec252b5f2e23e86d7  login/resources/css/tokens.css
+57cdf9efc21265e39acf951554d0c8d41935cee59aa4c4e921f75fb883da8a21  login/resources/img/apiary-mark.svg
+f310ceeb42572f549045ed93249c1f22dda7a37803bd13e52ee613edee7a24a3  login/resources/img/favicon.ico
+3fa1fa7e990377c87018d62f356cc42b8db39fd88cee5724431e9f0d63b7f32f  login/resources/fonts/atkinson-hyperlegible-mono-latin-ext-wght-normal.woff2
+2706b1ee4f452e744ea91f7e4908cbde9c5d35521bf5ffffc71a382a2de89613  login/resources/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2
+ee9eeb232cc1fe7979dad813a570f4b19f1eb4496daf56c94ec9de63abdb2936  login/resources/fonts/schibsted-grotesk-latin-ext-wght-normal.woff2
+4c8b93f431d462c696e12b9d6a033feb3394d36e66e781357c496b95d8a75e05  login/resources/fonts/schibsted-grotesk-latin-wght-normal.woff2
+c23241312cd50cd332c681d820a0ccaa4b05204c0a29681799a714b14279199a  email/resources/img/apiary-wordmark.png

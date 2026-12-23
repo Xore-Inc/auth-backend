@@ -21,19 +21,19 @@
 # The exact image APIARY deploys (Xore/APIARY's Dockge-managed
 # honeypot-keycloak stack) -- image tag plus content digest, not tag alone,
 # since a tag can be re-pushed upstream.
-image = quay.io/keycloak/keycloak:26.7.1
-digest = sha256:f1f1f01e472c8a78df40d8f2a49a925274eda4d3d80d5f6edbb5c880ee3c01c6
+image = quay.io/keycloak/keycloak:26.8.4
+digest = sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
 # Matching keycloak/keycloak git tag and its resolved commit, for fetching
 # the exact theme source tree the digest above was built from.
-git_tag = 26.7.1
-git_commit = 73f08b397f193712b26d317210dce99898129709
+git_tag = 26.8.4
+git_commit = 25276dfef2cd63ca74882346ba44a4d90cf31488
 
 [upstream_files]
 # sha256 of each file as of git_tag above, fetched fresh at CI time from
 # https://raw.githubusercontent.com/keycloak/keycloak/<git_tag>/themes/src/main/resources/theme/keycloak.v2/login/<path>
-theme.properties = f5032f39aabb1e0dc940564937263fb0dfb99c534ec0a1f92dea6c4baf0e03e2
+theme.properties = 33c72e0caf2f8d38c9f29cda2525f0c8de0f6ccad7cfa535fb708e01f0729d1d
 template.ftl = 6221a3176c73a3fd67abc97076deb9cef112378ce157735a78bd865800315b37
-resources/css/styles.css = 922d21115fe10855a9652cd8c234cf0f78e72de0c55ec7c7bf790fb5bd0f042c
+resources/css/styles.css = 8352aa47b68253d0832014b765596b9f090ffcfb9b26793cdf85763268fd9667
 
 [email_upstream_files]
 # #91: same provenance pin as [upstream_files] above, applied to
@@ -51,18 +51,22 @@ html/template.ftl = 1e2a39459aa8211afadfba39db4ee4aad38ab8624c53a39fe1500f076f5d
 # theme's own CSS reaches into. Re-derive with:
 #   grep -oE '#[a-zA-Z][a-zA-Z0-9_-]*|\.pf-v5-c-[a-zA-Z0-9_-]*(__[a-zA-Z0-9_-]+)?' \
 #     themes/apiary/login/resources/css/login.css | sort -u
-hooks = #kc-form-options, #kc-header, #kc-header-wrapper, #kc-info-wrapper,
-        #kc-page-title, #kc-registration, #kc-social-providers,
-        #kc-totp-secret-key, #kc-totp-secret-qr-code, #kc-totp-settings,
-        #kc-totp-supported-apps, #keycloak-bg,
-        .pf-v5-c-alert, .pf-v5-c-button, .pf-v5-c-check__label,
-        .pf-v5-c-data-list, .pf-v5-c-data-list__cell, .pf-v5-c-data-list__item,
-        .pf-v5-c-data-list__item-action, .pf-v5-c-form,
-        .pf-v5-c-form-control, .pf-v5-c-form__group, .pf-v5-c-form__helper-text,
-        .pf-v5-c-form__label, .pf-v5-c-helper-text, .pf-v5-c-helper-text__item,
-        .pf-v5-c-input-group, .pf-v5-c-login, .pf-v5-c-login__container,
-        .pf-v5-c-login__main, .pf-v5-c-login__main-body,
-        .pf-v5-c-login__main-footer, .pf-v5-c-login__main-header
+hooks = #device_user_code, #kc-form-options, #kc-header, #kc-header-wrapper,
+        #kc-info-wrapper, #kc-page-title, #kc-registration,
+        #kc-social-providers, #kc-totp-secret-key, #kc-totp-settings,
+        #kc-totp-supported-apps, .pf-v5-c-alert, .pf-v5-c-button,
+        .pf-v5-c-check__input, .pf-v5-c-check__label, .pf-v5-c-data-list,
+        .pf-v5-c-data-list__cell, .pf-v5-c-data-list__item,
+        .pf-v5-c-data-list__item-action, .pf-v5-c-divider, .pf-v5-c-form,
+        .pf-v5-c-form__actions, .pf-v5-c-form-control, .pf-v5-c-form__group,
+        .pf-v5-c-form__group-label, .pf-v5-c-form__helper-text,
+        .pf-v5-c-form__label, .pf-v5-c-form__label-required,
+        .pf-v5-c-form__label-text, .pf-v5-c-helper-text__item,
+        .pf-v5-c-helper-text__item-text, .pf-v5-c-login,
+        .pf-v5-c-login__container, .pf-v5-c-login__main,
+        .pf-v5-c-login__main-body, .pf-v5-c-login__main-footer,
+        .pf-v5-c-login__main-footer-band, .pf-v5-c-login__main-header,
+        .pf-v5-c-login__main-header-utilities, #recoveryCodeInput
         # select-authenticator.ftl/webauthn-authenticate.ftl's shared
         # kcSelectAuthListClass etc. resolve to these PatternFly data-list
         # classes (theme.properties, keycloak.v2) -- #106 added CSS reaching
@@ -73,14 +77,14 @@ hooks = #kc-form-options, #kc-header, #kc-header-wrapper, #kc-info-wrapper,
 # code), so this is a content hash of what's actually committed, not a
 # provenance pin like [upstream_files] above -- re-derive with
 # `sha256sum themes/apiary/login/resources/js/xore-auth.js` after any edit.
-xore-auth.js = 875e62f5de85fc0dfa15028b74b8bc3f3a885aebe539465035441f4e41adbfd5
+xore-auth.js = bb4bbab7f39454aa79017c4c03b74b8e854a5230169e39fc89fb76e62cc818c9
 
 # theme.properties: scripts=js/xore-auth.js -- loaded via
 # base/login/template.ftl's `<#elseif properties.scripts?has_content>`
 # branch as a plain blocking <script src=... type="text/javascript">` in
-# <head> (NOT type="module"), which is load-bearing: the pre-paint theme
-# bootstrap at the top of xore-auth.js must run synchronously before body
-# paint, the same way the historical page's own inline <head> script did.
+# <head> (NOT type="module"), which is load-bearing: a reader's chosen mode
+# is applied at the top of xore-auth.js and must run synchronously before
+# body paint, the same way the historical page's own inline <head> script did.
 # If a Keycloak upgrade changes this injection point, mechanism, or
 # ordering relative to the importmap/other <head> scripts, the pre-paint
 # guarantee breaks silently (a theme flash on load), not loudly.
@@ -104,6 +108,15 @@ xore-auth.js = 875e62f5de85fc0dfa15028b74b8bc3f3a885aebe539465035441f4e41adbfd5
 #                               attaches a {once:true} click listener here
 #   #registerWebAuthn       -- webauthn-register.ftl's real trigger id,
 #                               same {once:true} pattern via webauthnRegister.js
+#   #kc-attempted-username, label[for="username"] -- template.ftl's own
+#                               username macro on a later step; the label
+#                               is pointed at the field (it names an id
+#                               that step does not have)
+#   #kc-header              -- template.ftl's bar; the mode switch is added
+#                               at its end (on <body> when a page has none)
+#   .pf-v5-theme-dark on <html> -- template.ftl's own inline script sets it
+#                               from the system's colour scheme; xore-auth.js
+#                               sets it again to a reader's chosen mode
 # xore-auth.js only adds a second, independent click listener to the two
 # WebAuthn buttons above (a visual busy state) -- it never intercepts,
 # wraps, or replaces Keycloak's own listener or its navigator.credentials

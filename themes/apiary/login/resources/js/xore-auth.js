@@ -6,7 +6,7 @@
  * password on one page, real submit button) still works exactly as
  * Keycloak ships it -- #104's own acceptance criterion. Nothing here
  * replaces Keycloak's request handling, WebAuthn ceremony, or validation;
- * it only stages the existing fields visually and adds a theme toggle,
+ * it only stages the existing fields visually and adds a mode switch,
  * mirroring the historical production login's interaction (auth-backend
  * commit 3c2779a) without reviving its bespoke WebAuthn fetch endpoints --
  * this reads/writes only Keycloak's own real field IDs.
@@ -21,22 +21,38 @@
 (function () {
   "use strict";
 
-  var THEME_KEY = "hp-theme";
+  // The reader's own choice of light or dark. Until one is made the page
+  // follows the system, as the dashboard does. (The key is new on purpose:
+  // the earlier layer wrote "dark" under "hp-theme" on every first visit,
+  // so a value found there was never a choice.)
+  var MODE_KEY = "apiary-mode";
+  var DARK_CLASS = "pf-v5-theme-dark";
+  var systemDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
-  function getStoredTheme() {
+  function storedMode() {
     try {
-      var t = localStorage.getItem(THEME_KEY);
+      var t = localStorage.getItem(MODE_KEY);
       return t === "light" || t === "dark" ? t : null;
     } catch (e) {
       return null;
     }
   }
 
-  // ---- Pre-paint theme bootstrap (runs immediately, before body exists) ----
-  var stored = getStoredTheme();
-  if (stored) {
-    document.documentElement.dataset.theme = stored;
+  function modeInForce() {
+    return storedMode() || (systemDark && systemDark.matches ? "dark" : "light");
   }
+
+  // A chosen mode is written where the stylesheet reads it (the roles follow
+  // color-scheme) and where PatternFly reads it (its own dark class, which
+  // the parent template otherwise sets from the system alone).
+  function show(mode) {
+    var root = document.documentElement;
+    root.dataset.theme = mode;
+    root.classList.toggle(DARK_CLASS, mode === "dark");
+  }
+
+  // ---- Before the first paint (runs immediately, before body exists) ----
+  if (storedMode()) show(storedMode());
 
   function ready(fn) {
     if (document.readyState !== "loading") fn();
@@ -44,35 +60,63 @@
   }
 
   ready(function () {
+    // The parent template sets the dark class from the system once the head
+    // has loaded and again whenever the system changes; a choice outlasts both.
+    if (storedMode()) show(storedMode());
+    if (systemDark && systemDark.addEventListener) {
+      systemDark.addEventListener("change", function () {
+        if (storedMode()) show(storedMode());
+        else labelToggle();
+      });
+    }
     setupThemeToggle();
     setupStagedLogin();
     setupPasskeyBusyState();
+    labelAttemptedUsername();
   });
 
-  // ---- Fixed theme toggle (top-right; placement CSS already in login.css) ----
+  // ---- The name shown on a later step (template.ftl's own username macro)
+  // is a read-only field under a label that points at "username", an id
+  // that step does not have: a screen reader meets a field without a name
+  // (axe: label, critical). The label is pointed at the field it stands
+  // over. Upstream markup this repository does not own, mended after
+  // render, as xore-account.js does for the account console's buttons. ----
+  function labelAttemptedUsername() {
+    var field = document.getElementById("kc-attempted-username");
+    if (!field || document.getElementById("username")) return;
+    var label = document.querySelector('label[for="username"]');
+    if (label) label.htmlFor = field.id;
+  }
+
+  // ---- The mode switch, at the end of the bar (placed by login.css) ----
+  function labelToggle() {
+    var btn = document.getElementById("theme-toggle");
+    if (!btn) return;
+    var mode = modeInForce();
+    var other = mode === "dark" ? "light" : "dark";
+    btn.textContent = mode === "dark" ? "Dark" : "Light";
+    btn.setAttribute("aria-label", "Colour mode: " + mode + ". Switch to " + other + ".");
+    btn.setAttribute("title", "Switch to " + other);
+  }
+
   function setupThemeToggle() {
     if (document.getElementById("theme-toggle")) return; // don't double-inject
     var btn = document.createElement("button");
     btn.type = "button";
     btn.id = "theme-toggle";
     btn.className = "theme-toggle";
-    btn.setAttribute("aria-label", "Switch color theme");
-    document.body.appendChild(btn);
+    // In the bar when the page has one, so it is reached first by keyboard
+    // and scrolls with the page; on the body otherwise.
+    (document.getElementById("kc-header") || document.body).appendChild(btn);
+    labelToggle();
 
-    function current() {
-      return getStoredTheme() || "dark";
-    }
-    function apply(mode) {
-      document.documentElement.dataset.theme = mode;
-      try {
-        localStorage.setItem(THEME_KEY, mode);
-      } catch (e) {}
-      btn.setAttribute("title", "Theme: " + mode);
-      btn.setAttribute("aria-pressed", mode === "light" ? "true" : "false");
-    }
-    apply(current());
     btn.addEventListener("click", function () {
-      apply(current() === "dark" ? "light" : "dark");
+      var next = modeInForce() === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem(MODE_KEY, next);
+      } catch (e) {}
+      show(next);
+      labelToggle();
     });
   }
 
