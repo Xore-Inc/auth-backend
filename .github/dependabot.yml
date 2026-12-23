@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly, day: monday, time: "04:00", timezone: Europe/Berlin}
+    groups:
+      actions-compatible: {patterns: ["*"], update-types: [minor, patch]}
+    labels: [dependencies]
+
+  # The regression suite's own packages. Its Keycloak image is not watched
+  # here: it moves together with themes/apiary/keycloak.lock.
+  - package-ecosystem: npm
+    directory: /test
+    schedule: {interval: weekly, day: monday, time: "04:15", timezone: Europe/Berlin}
+    groups:
+      compatible: {patterns: ["*"], update-types: [minor, patch]}
+    labels: [dependencies]

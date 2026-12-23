@@ -12,7 +12,7 @@ infrastructure.
 
 The Dockge stack, PostgreSQL, realm configuration, clients, roles, MFA policy,
 backups, and Traefik routes are owned by
-[`Xore/APIARY`](https://github.com/Xore/APIARY).
+[`Xore-Inc/APIARY`](https://github.com/Xore-Inc/APIARY).
 
 APIARY mounts `themes/apiary` read-only into
 `/opt/keycloak/themes/apiary`. No image is built by this repository.
