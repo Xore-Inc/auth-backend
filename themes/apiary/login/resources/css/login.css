@@ -1,368 +1,647 @@
-/* APIARY Keycloak login theme.
-   Shell geometry matches the historical production login (auth-backend
-   commit 3c2779a — forward-auth/ui/login.html, #104): a single quiet
-   centered surface, not the later split-screen/artwork demo layout this
-   file used to have. Keycloak's own markup and behavior (upstream
-   keycloak.v2 templates) is retained for every login, required-action,
-   recovery and error state -- only presentation is overridden here. */
-:root { color-scheme: light dark; }
+/* The sign-in pages in the look of the dashboard ("Verbatim").
+ *
+ * Presentation only. The templates are Keycloak's own (keycloak.v2, built on
+ * PatternFly 5); this sheet restyles what they render. Every colour is a role
+ * from tokens.css, which follows the system's light or dark mode and its wish
+ * for more contrast; a reader's own choice (xore-auth.js) sets data-theme.
+ *
+ * The page is the dashboard's shell before anyone is in it: the same bar with
+ * the mark, paper, ink, thin rules, straight corners, no shadow, and one
+ * column under an ink rule. Sizes are in rem so the page follows the reader's
+ * text size; sides are logical so it mirrors for a right-to-left language. */
 
-html, body, #keycloak-bg {
-  min-height: 100%;
-  margin: 0;
-  background: var(--app-bg);
-  color: var(--text-primary);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+/* A reader's own choice of mode; without one tokens.css follows the system. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
+/* -- PatternFly's own variables, answered with the roles. Light and dark come
+ * from the roles themselves, so the same answers hold under its dark class
+ * (which it scopes with :where(), at the weight of :root alone). -- */
+html:root {
+  --pf-v5-global--FontFamily--text: var(--apiary-font-sans);
+  --pf-v5-global--FontFamily--heading: var(--apiary-font-sans);
+  --pf-v5-global--FontFamily--monospace: var(--apiary-font-mono);
+  --pf-v5-global--BackgroundColor--100: var(--apiary-paper);
+  --pf-v5-global--BackgroundColor--200: var(--apiary-paper-sunk);
+  --pf-v5-global--BackgroundColor--light-100: var(--apiary-paper);
+  --pf-v5-global--BackgroundColor--dark-100: var(--apiary-paper);
+  --pf-v5-global--Color--100: var(--apiary-ink);
+  --pf-v5-global--Color--200: var(--apiary-ink-soft);
+  --pf-v5-global--Color--dark-100: var(--apiary-ink);
+  --pf-v5-global--Color--dark-200: var(--apiary-ink-soft);
+  --pf-v5-global--BorderColor--100: var(--apiary-rule);
+  --pf-v5-global--BorderColor--200: var(--apiary-field-rule);
+  --pf-v5-global--BorderColor--300: var(--apiary-rule);
+  --pf-v5-global--primary-color--100: var(--apiary-ink);
+  --pf-v5-global--primary-color--200: var(--apiary-ink);
+  --pf-v5-global--active-color--100: var(--apiary-ink);
+  --pf-v5-global--link--Color: var(--apiary-ink);
+  --pf-v5-global--link--Color--hover: var(--apiary-ink);
+  --pf-v5-global--icon--Color--light: var(--apiary-ink-soft);
+  --pf-v5-global--icon--Color--dark: var(--apiary-ink);
+  --pf-v5-global--danger-color--100: var(--apiary-alarm);
+  --pf-v5-global--danger-color--200: var(--apiary-alarm);
+  --pf-v5-global--warning-color--100: var(--apiary-caution);
+  --pf-v5-global--warning-color--200: var(--apiary-caution);
+  --pf-v5-global--success-color--100: var(--apiary-fine);
+  --pf-v5-global--success-color--200: var(--apiary-fine);
+  --pf-v5-global--info-color--100: var(--apiary-ink);
+  --pf-v5-global--info-color--200: var(--apiary-ink);
+  --pf-v5-global--BorderRadius--sm: 0;
+  --pf-v5-global--BorderRadius--lg: 0;
+  --pf-v5-global--BoxShadow--sm: none;
+  --pf-v5-global--BoxShadow--md: none;
+  --pf-v5-global--BoxShadow--lg: none;
+  --pf-v5-global--BoxShadow--xl: none;
+}
+
+html.login-pf,
+html.login-pf body {
+  background: var(--apiary-paper);
+  color: var(--apiary-ink);
+  font-family: var(--apiary-font-sans);
+  letter-spacing: -0.03em;
+  -webkit-font-smoothing: antialiased;
+}
+/* The parent paints a picture behind the page. */
+html.login-pf body {
+  background-image: none;
+}
+
+/* -- the shell: a bar with the mark, and one column under it -- */
 .pf-v5-c-login {
-  width: 100%;
-  min-height: 100vh;
-  background: transparent;
+  display: block;
+  min-height: 100dvh;
+  padding: 0;
+  background: var(--apiary-paper);
 }
-
-/* Historical shell: full-height canvas, brand block centered above a single
-   card, no split grid / artwork / marketing eyebrow. */
 .pf-v5-c-login__container {
-  box-sizing: border-box;
-  display: flex;
+  display: block;
   width: 100%;
   max-width: none;
-  min-height: 100vh;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 16px;
-}
-
-/* Brand block: repurposed from the old top-left corner logo into the
-   historical centered title + subtitle, 32px above the card. Unlike the
-   split-screen version this replaced, the title is Keycloak's own
-   realm-driven displayName ("APIARY"), not CSS-generated content hiding it
-   -- #98 found that the previous version hid the real header text behind
-   `color:transparent;font-size:0` and layered a hardcoded "xore//auth"
-   ::before on top, branding the page after the retired product instead of
-   APIARY. The subtitle has no Keycloak-native per-realm slot to defer to,
-   so it stays as CSS content (historical default copy, #98's content). */
-#kc-header {
-  position: static;
-  margin: 0 0 32px;
   padding: 0;
-  text-align: center;
 }
-
+#kc-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.5rem;
+  margin: 0;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--apiary-rule);
+}
 #kc-header-wrapper {
-  display: block;
-  /* !important required: keycloak.v2's own styles.css sets
-     `color: var(--pf-v5-global--Color--light-100) !important` here,
-     hardcoding near-white text -- correct for its own dark-hero-image demo,
-     wrong against this theme's light-mode card-on-page-background layout.
-     Confirmed live: without !important here, the real computed color stays
-     rgb(255,255,255) regardless of --text-primary's own correct value,
-     making the title unreadable in light mode. Only !important can beat
-     another !important declaration; specificity/source-order don't apply. */
-  color: var(--text-primary) !important;
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5vw, 3rem);
-  font-weight: 400;
-  letter-spacing: -.01em;
-  line-height: 1.15;
-}
-
-#kc-header-wrapper::after {
-  content: "One sign-on for every service behind the gate.";
-  display: block;
-  max-width: 320px;
-  margin: 12px auto 0;
-  color: var(--text-secondary);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: normal;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  /* The parent sets its own colour with !important. */
+  color: var(--apiary-ink) !important;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-align: start;
   text-transform: none;
-  line-height: 1.5;
+  white-space: nowrap;
+}
+#kc-header-wrapper::before {
+  content: '';
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: url(../img/apiary-mark.svg) center / contain no-repeat;
+}
+/* The administration realm names the identity provider itself: as a word
+ * beside the mark, not as its picture. */
+#kc-header-wrapper .kc-logo-text {
+  width: auto;
+  height: auto;
+  margin: 0;
+  background: none;
+}
+#kc-header-wrapper .kc-logo-text span {
+  display: inline;
 }
 
-/* Fixed theme toggle, top-right -- placement only; the interactive button
-   itself and its click/persist behavior are #103's job (progressive
-   enhancement, same as the historical page's own pre-paint dark/light
-   script). This rule is inert until that button exists in the DOM. */
+/* The mode switch (xore-auth.js) ends the bar: a word and a half-filled disc. */
 .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  margin-inline-start: auto;
+  padding: 0 0.625rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--apiary-ink-soft);
+  font: inherit;
+  font-size: 0.875rem;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+.theme-toggle::before {
+  content: '';
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  background: linear-gradient(90deg, currentcolor 50%, transparent 50%);
+}
+.theme-toggle:hover {
+  border-color: var(--apiary-field-rule);
+  color: var(--apiary-ink);
+}
+/* Without a bar (a page the parent renders bare) it keeps a corner. */
+body > .theme-toggle {
   position: fixed;
-  top: 16px;
-  right: 16px;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 1rem;
   z-index: 10;
 }
 
-/* The card: capped at 384px (historical max-w-sm), 28px padding, subtle
-   1px border, panel radius, no shadow -- not the old 520px/shadow-raised
-   dialog treatment. */
 .pf-v5-c-login__main {
-  box-sizing: border-box;
-  width: min(100%, 384px);
-  margin: 0 auto;
-  overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-panel);
-  background: var(--surface-1);
+  width: 100%;
+  max-width: 27rem;
+  margin: clamp(2.5rem, 13vh, 9rem) auto 3rem;
+  padding: 0 1.5rem;
+  border: 0;
+  background: transparent;
   box-shadow: none;
-  color: var(--text-primary);
 }
-
-.pf-v5-c-login__main-header { padding: 28px 28px 8px; background: transparent; }
-.pf-v5-c-login__main-body { padding: 12px 28px 28px; background: transparent; }
-.pf-v5-c-login__main-footer { padding: 0; background: transparent; }
-
+.pf-v5-c-login__main-header,
+.pf-v5-c-login__main-body,
+.pf-v5-c-login__main-footer {
+  padding: 0;
+  background: transparent;
+}
+/* An ink rule over the page's one section, as over a section of the dashboard. */
+.pf-v5-c-login__main-header {
+  display: block;
+  margin-bottom: 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--apiary-rule-strong);
+}
+/* The question the product answers, over the title of the pages where one
+ * signs in. The other pages (a new password, a code, an error) have their own
+ * subject and no line over it. */
+:is([data-page-id='login-login'], [data-page-id='login-login-username'], [data-page-id='login-login-password'])
+  .pf-v5-c-login__main-header::before {
+  content: 'How far did they get?';
+  display: block;
+  margin-bottom: 0.75rem;
+  color: var(--apiary-ink-soft);
+  font-size: 1rem;
+  line-height: 1.4;
+  /* English words on a page in any language: read left to right, so the
+   * question mark stays at the end of the question. */
+  unicode-bidi: plaintext;
+}
+/* The language chooser, where a realm offers more than one: under the title,
+ * a line apart from it. */
+.pf-v5-c-login__main-header-utilities {
+  margin-top: 1rem;
+}
 #kc-page-title {
   margin: 0;
-  color: var(--text-primary);
-  font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.4vw, 1.6rem);
-  font-weight: 540;
-  letter-spacing: -.025em;
-  line-height: 1.15;
-}
-/* login-oauth-grant.ftl (consent) is the only page/state in this realm that
-   puts its own markup (a <p>, plus an optional client-logo <img>) inside
-   #kc-page-title instead of plain text -- template.ftl's own <h1> wraps it
-   either way. Without this, the vendored xore-theme.css's generic
-   `p { color: var(--text-secondary) }` rule wins over the inherited h1
-   color (element selector beats inheritance), rendering the consent title
-   muted instead of matching every other page's title treatment (#106,
-   confirmed live). */
-#kc-page-title p { margin: 0; color: inherit; }
-#kc-page-title img { display: block; max-height: 40px; margin: 0 0 12px; }
-
-.pf-v5-c-form { gap: 16px; }
-.pf-v5-c-form__group { margin: 0 0 16px; }
-.pf-v5-c-form__label, .pf-v5-c-check__label {
-  color: var(--text-primary);
-  font-size: 12px;
+  color: var(--apiary-ink);
+  font-size: 2rem;
   font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+#kc-page-title p {
+  margin: 0;
+  color: inherit;
+}
+/* What this door is, and that it is watched: said once, under the form. */
+.pf-v5-c-login__main::after {
+  content: 'One sign-on for every service behind the gate. \A Protected · all activity logged';
+  display: block;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--apiary-rule);
+  color: var(--apiary-ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre-line;
+  unicode-bidi: plaintext;
+}
+/* Both lines stay on the side the page reads from. */
+:root[dir='rtl'] .pf-v5-c-login__main-header::before,
+:root[dir='rtl'] .pf-v5-c-login__main::after {
+  text-align: right;
 }
 
-.pf-v5-c-form-control {
-  min-height: 42px;
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-control);
-  background: var(--surface-1);
-  color: var(--text-primary);
+/* -- fields -- */
+.pf-v5-c-form {
+  gap: 1.125rem;
 }
-.pf-v5-c-form-control input, .pf-v5-c-form-control textarea {
-  min-height: 40px;
-  padding: 9px 11px;
-  background: transparent;
-  color: var(--text-primary);
+.pf-v5-c-form__group {
+  margin: 0;
+}
+.pf-v5-c-form__group-label {
+  padding-bottom: 0.375rem;
+}
+.pf-v5-c-form__label,
+.pf-v5-c-form__label-text {
+  color: var(--apiary-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+/* The sign of a required field is a note, not an alarm. */
+.pf-v5-c-form__label-required {
+  color: var(--apiary-ink-soft);
+}
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: var(--apiary-paper-over);
+  --pf-v5-c-form-control--Color: var(--apiary-ink);
+  --pf-v5-c-form-control--before--BorderTopColor: var(--apiary-field-rule);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--apiary-field-rule);
+  --pf-v5-c-form-control--before--BorderBottomColor: var(--apiary-field-rule);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--apiary-field-rule);
+  --pf-v5-c-form-control--after--BorderBottomColor: var(--apiary-field-rule);
+  --pf-v5-c-form-control--hover--after--BorderBottomColor: var(--apiary-ink);
+  --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--apiary-ink);
+  --pf-v5-c-form-control--focus--after--BorderBottomWidth: 1px;
+  --pf-v5-c-form-control--m-error--after--BorderBottomColor: var(--apiary-alarm);
+  --pf-v5-c-form-control--m-readonly--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-form-control--BorderRadius: 0;
+  min-height: 2.75rem;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+.pf-v5-c-form-control > :is(input, select, textarea) {
+  color: var(--apiary-ink);
+  font-family: var(--apiary-font-sans);
+}
+/* A code is typed and read digit by digit: the face that tells 0 from O. */
+.pf-v5-c-form-control > :is([autocomplete='one-time-code'], #recoveryCodeInput, #device_user_code) {
+  font-family: var(--apiary-font-mono);
+  letter-spacing: 0.04em;
 }
 .pf-v5-c-form-control:focus-within {
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--border-focus) 22%, transparent);
+  z-index: 1;
+  outline: 2px solid var(--apiary-ink);
+  outline-offset: -1px;
 }
-.pf-v5-c-form-control[aria-invalid="true"], .pf-v5-c-form-control:has(input[aria-invalid="true"]) { border-color: var(--danger); }
+.pf-v5-c-form-control > :is(input, select, textarea):focus {
+  outline: none;
+}
+.pf-v5-c-check__label {
+  color: var(--apiary-ink);
+  font-size: 0.875rem;
+}
+.pf-v5-c-check__input {
+  accent-color: var(--apiary-ink);
+}
+.pf-v5-c-helper-text__item-text,
+.pf-v5-c-form__helper-text {
+  color: var(--apiary-ink-soft);
+  font-size: 0.8125rem;
+}
+.pf-v5-c-helper-text__item.pf-m-error .pf-v5-c-helper-text__item-text,
+.pf-v5-c-helper-text__item-text.pf-m-error,
+.pf-v5-c-form__helper-text.pf-m-error,
+.kc-feedback-text.pf-m-error {
+  color: var(--apiary-alarm);
+}
+#kc-info-wrapper,
+#kc-registration,
+#kc-form-options {
+  color: var(--apiary-ink-soft);
+  font-size: 0.875rem;
+}
 
-.pf-v5-c-input-group { gap: 8px; }
+/* -- actions: ink on paper, no accent hue -- */
 .pf-v5-c-button {
-  min-height: 40px;
-  border-radius: var(--radius-control);
-  font-weight: 650;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+  --pf-v5-c-button--BorderRadius: 0;
+  --pf-v5-c-button--FontWeight: 600;
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--apiary-ink);
+  --pf-v5-c-button--m-primary--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-primary--hover--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-primary--focus--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-primary--active--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-secondary--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--BackgroundColor: var(--apiary-paper-over);
+  --pf-v5-c-button--m-secondary--after--BorderColor: var(--apiary-field-rule);
+  --pf-v5-c-button--m-secondary--hover--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--focus--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--focus--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-button--m-secondary--focus--after--BorderColor: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--active--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--active--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-button--m-secondary--active--after--BorderColor: var(--apiary-ink);
+  --pf-v5-c-button--m-link--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-link--hover--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-link--focus--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-link--active--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-control--BackgroundColor: var(--apiary-paper-over);
+  --pf-v5-c-button--m-control--Color: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-control--hover--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-control--focus--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-control--active--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-control--after--BorderTopColor: var(--apiary-field-rule);
+  --pf-v5-c-button--m-control--after--BorderRightColor: var(--apiary-field-rule);
+  --pf-v5-c-button--m-control--after--BorderBottomColor: var(--apiary-field-rule);
+  --pf-v5-c-button--m-control--after--BorderLeftColor: var(--apiary-field-rule);
+  --pf-v5-c-button--m-control--hover--after--BorderBottomColor: var(--apiary-ink);
+  --pf-v5-c-button--m-control--focus--after--BorderBottomColor: var(--apiary-ink);
+  --pf-v5-c-button--m-control--active--after--BorderBottomColor: var(--apiary-ink);
+  letter-spacing: -0.02em;
 }
-.pf-v5-c-button.pf-m-primary { border-color: var(--accent); background: var(--accent); color: var(--text-on-accent); }
-.pf-v5-c-button.pf-m-primary:hover, .pf-v5-c-button.pf-m-primary:focus-visible { border-color: var(--accent-hover); background: var(--accent-hover); }
-.pf-v5-c-button.pf-m-control { border: 1px solid var(--border-strong); background: var(--surface-1); color: var(--text-secondary); }
-/* kcButtonSecondaryClass -- consent's "No", WebAuthn's "Cancel" AIA button,
-   template.ftl's own "Try another way"/"Switch organization" links. Without
-   this, these fall through to keycloak.v2's own PatternFly secondary
-   treatment (a blue outline button unrelated to this theme's palette,
-   #106 -- confirmed live via the consent screen, the only page in the
-   pinned realm that reaches this class without also being gated behind a
-   flow this realm doesn't use).
-   PatternFly's secondary button paints its visible border on a `::after`
-   pseudo-element and reads fill/text color through its own CSS custom
-   properties, not the element's own `border`/`background`/`color` --
-   setting those directly (like the .pf-m-primary rule above, which works
-   because its shorthand `background` happens to stomp the equivalent
-   indirection) is a no-op here. Overriding the actual custom-property
-   chain PatternFly's own vendor CSS reads from is the only thing that
-   visibly changes this button (confirmed live: the plain-property version
-   of this rule rendered with zero visual effect). */
+.pf-v5-c-button.pf-m-primary,
 .pf-v5-c-button.pf-m-secondary {
-  --pf-v5-c-button--m-secondary--BackgroundColor: var(--surface-1);
-  --pf-v5-c-button--m-secondary--Color: var(--text-secondary);
-  --pf-v5-c-button--m-secondary--after--BorderColor: var(--border-strong);
-  --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--surface-2);
-  --pf-v5-c-button--m-secondary--hover--Color: var(--text-primary);
-  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--border-strong);
-  --pf-v5-c-button--m-secondary--focus--BackgroundColor: var(--surface-2);
-  --pf-v5-c-button--m-secondary--focus--Color: var(--text-primary);
-  --pf-v5-c-button--m-secondary--focus--after--BorderColor: var(--border-focus);
+  min-height: 2.75rem;
+  font-size: 1rem;
 }
-.pf-v5-c-button:active { transform: translateY(1px); }
+/* The same in the states the parent keys to the pointer alone. */
+.pf-v5-c-button.pf-m-primary:is(:hover, :focus-visible) {
+  background-color: var(--apiary-ink-soft);
+}
+.pf-v5-c-button.pf-m-secondary:is(:hover, :focus-visible) {
+  background-color: var(--apiary-paper-sunk);
+}
+.pf-v5-c-button:disabled,
+.pf-v5-c-button.pf-m-disabled {
+  background-color: var(--apiary-paper-sunk);
+  color: var(--apiary-ink-soft);
+}
+.pf-v5-c-button:focus-visible,
+.theme-toggle:focus-visible,
+.kc-change-username:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--apiary-ink);
+  outline-offset: 2px;
+}
+.pf-v5-c-form__actions {
+  margin-top: 0.25rem;
+}
+/* A passkey step in progress (xore-auth.js), beside Keycloak's own handler. */
+.kc-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
 
-a { color: var(--text-link); text-underline-offset: 3px; }
-a:hover { color: var(--text-link-hover); }
-
-.pf-v5-c-alert {
-  margin-bottom: 16px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-control);
+/* The hint on the "start again" button. The parent hangs it beside the
+ * button, where it makes a phone's page wider than its screen even while it
+ * is hidden; here it stands over the button and ends at its edge. */
+.kc-login-tooltip .kc-tooltip-text {
+  top: auto;
+  bottom: calc(100% + 0.375rem);
+  left: auto;
+  inset-inline-end: 0;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0;
+  background: var(--apiary-ink);
   box-shadow: none;
+  color: var(--apiary-paper);
+  font-size: 0.8125rem;
+  white-space: nowrap;
 }
-.pf-v5-c-alert.pf-m-danger { border-color: color-mix(in srgb, var(--danger) 40%, transparent); background: var(--danger-soft); color: var(--danger-text-on-soft); }
-.pf-v5-c-alert.pf-m-success { border-color: color-mix(in srgb, var(--success) 40%, transparent); background: var(--success-soft); }
-.pf-v5-c-helper-text, .pf-v5-c-form__helper-text, .pf-v5-c-form__helper-text a { font-size: 11px; }
-.pf-v5-c-helper-text__item.pf-m-error, .pf-v5-c-form__helper-text.pf-m-error { color: var(--danger); }
-
-#kc-info-wrapper, #kc-registration, #kc-social-providers, #kc-form-options {
-  color: var(--text-secondary);
-  font-size: 12px;
+.kc-login-tooltip .kc-tooltip-text::after {
+  content: none;
 }
-/* login-config-totp.ftl -- #100: TOTP setup is a mandatory, first-login,
-   most-hit page in this realm (CONFIGURE_TOTP is a default required
-   action), so it gets individual coverage rather than relying on the
-   general shell rules alone. Real markup/IDs confirmed against the pinned
-   Keycloak release (keycloak.lock), not guessed. */
-#kc-totp-settings {
-  margin: 0 0 16px;
-  padding-left: 20px;
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.5;
-}
-#kc-totp-settings li { margin-bottom: 12px; }
-#kc-totp-supported-apps { margin: 4px 0 0; padding-left: 18px; }
-
-#kc-totp-secret-qr-code {
-  display: block;
-  width: 176px;
-  height: 176px;
-  margin: 10px 0;
-  padding: 12px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-control);
-  /* QR PNGs are opaque black-on-white; a white backing card keeps them
-     scannable regardless of the surrounding dark/light theme. */
-  background: #fff;
+.kc-login-tooltip:is(:hover, :focus-visible) .kc-tooltip-text {
+  visibility: visible;
+  opacity: 1;
 }
 
-#kc-totp-secret-key {
-  display: inline-block;
-  padding: 2px 6px;
-  border-radius: var(--radius-control);
-  background: var(--surface-0);
-  color: var(--text-primary);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 12px;
-  letter-spacing: .03em;
-  word-break: break-all;
+/* -- links stay underlined -- */
+.pf-v5-c-login a:not(.pf-v5-c-button),
+.pf-v5-c-login .pf-v5-c-button.pf-m-link,
+.kc-change-username {
+  color: var(--apiary-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.pf-v5-c-login a:not(.pf-v5-c-button):hover,
+.pf-v5-c-login .pf-v5-c-button.pf-m-link:hover,
+.kc-change-username:hover {
+  text-decoration-thickness: 2px;
 }
 
-/* select-authenticator.ftl (only reachable through "Try another way" when a
-   user has 2+ applicable credential types -- not enabled in the real
-   realm's browser flow today, see keycloak.lock's own
-   historical_reference_provenance note) and webauthn-authenticate.ftl's own
-   optional multi-credential list share this exact markup
-   (kcSelectAuthListClass etc, theme.properties). keycloak.v2 ships it as a
-   plain white PatternFly data-list with no dark-theme awareness at all --
-   confirmed live: an unstyled card floats on this theme's dark surface with
-   barely-legible muted-on-white headline text (#106). Styled to match this
-   theme's existing list-row idiom (card__row/dropdown__item). The `!important`
-   on kcSelectAuthListItemHeadingClass/-DescriptionClass is required for the
-   same reason #kc-header-wrapper's is: PatternFly's own utility classes
-   (pf-v5-u-color-200 etc, baked into kcSelectAuthListItemSubtitleClass et al)
-   set `color` with a specificity/`!important` this can't otherwise beat. */
-.pf-v5-c-data-list.select-auth-container {
-  overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-panel);
-  background: var(--surface-1);
-}
-.pf-v5-c-data-list__item.pf-m-clickable { border-bottom: 1px solid var(--border-subtle); background: transparent; }
-.pf-v5-c-data-list__item.pf-m-clickable:last-child { border-bottom: 0; }
-.select-auth-box-parent {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  cursor: pointer;
-  transition: background var(--transition-fast);
-}
-.select-auth-box-parent:hover, .select-auth-box-parent:focus-visible { background: var(--surface-2); outline: none; }
-.pf-v5-c-data-list__cell.pf-m-icon { color: var(--text-secondary) !important; }
-.select-auth-box-headline { margin: 0; color: var(--text-primary) !important; font-size: 14px; font-weight: 600; }
-.select-auth-box-desc, .pf-v5-c-data-list__cell.select-auth-box-desc { color: var(--text-secondary) !important; font-size: 12px; }
-.pf-v5-c-data-list__item-action, .pf-v5-c-data-list__item-action .fa-angle-right { color: var(--text-muted) !important; }
-
-#kc-social-providers::before {
-  content: "";
-  display: block;
-  height: 1px;
-  margin: 18px 0;
-  background: var(--border-subtle);
-}
-
-/* #103's staged-login elements -- injected by xore-auth.js on top of the
-   real #username/#password fields, matching the historical credential
-   step's "signing in as X, change" affordance. Inert/never rendered if JS
-   doesn't run: both fields just show together, unstaged, which is still a
-   complete functional Keycloak form (#104's own JS-off requirement). */
+/* -- the two steps of one form (xore-auth.js): who is signing in, and a way back -- */
 .kc-signing-in-as {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 0 16px;
-  color: var(--text-secondary);
-  font-size: 12px;
+  align-items: baseline;
+  gap: 0.375rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--apiary-paper-sunk);
+  color: var(--apiary-ink-soft);
+  font-size: 0.875rem;
+}
+.kc-signing-in-as[hidden] {
+  display: none;
 }
 .kc-signing-in-as__who {
   overflow: hidden;
-  color: var(--text-primary);
+  color: var(--apiary-ink);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .kc-change-username {
-  flex-shrink: 0;
-  margin-left: 8px;
+  flex: none;
+  margin-inline-start: auto;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text-secondary);
-  font-size: 12px;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  font: inherit;
   cursor: pointer;
 }
-.kc-change-username:hover { color: var(--text-primary); }
 
-/* Passkey ceremony busy state (xore-auth.js), alongside Keycloak's own
-   { once: true } click handler on the same button -- visual only. */
-.kc-busy { opacity: .6; pointer-events: none; }
-
-.pf-v5-c-login__main::after {
-  content: "Protected · all activity logged";
-  display: block;
-  padding: 0 28px 28px;
-  color: var(--text-muted);
-  font-size: 11px;
-  text-align: center;
+/* -- messages: a tinted ground, a sign and the words; red only for an error -- */
+.pf-v5-c-alert {
+  --pf-v5-c-alert--BoxShadow: none;
+  --pf-v5-c-alert--BorderTopWidth: 0;
+  --pf-v5-c-alert--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-alert__icon--Color: var(--apiary-ink);
+  --pf-v5-c-alert__title--Color: var(--apiary-ink);
+  --pf-v5-c-alert__title--FontWeight: 500;
+  --pf-v5-c-alert__title--max-lines: none;
+  --pf-v5-c-alert--m-inline--BackgroundColor: var(--apiary-paper-sunk);
+  /* The words stay ink in every kind; the sign and the edge carry the kind. */
+  --pf-v5-c-alert--m-danger__title--Color: var(--apiary-ink);
+  --pf-v5-c-alert--m-warning__title--Color: var(--apiary-ink);
+  --pf-v5-c-alert--m-success__title--Color: var(--apiary-ink);
+  --pf-v5-c-alert--m-info__title--Color: var(--apiary-ink);
+  margin-bottom: 1.25rem;
+  border: 0;
+  border-inline-start: 3px solid var(--apiary-ink);
+}
+.pf-v5-c-alert.pf-m-danger {
+  --pf-v5-c-alert--m-inline--BackgroundColor: var(--apiary-alarm-soft);
+  --pf-v5-c-alert--BackgroundColor: var(--apiary-alarm-soft);
+  --pf-v5-c-alert__icon--Color: var(--apiary-alarm);
+  border-inline-start-color: var(--apiary-alarm);
+}
+.pf-v5-c-alert.pf-m-warning {
+  --pf-v5-c-alert--m-inline--BackgroundColor: var(--apiary-caution-soft);
+  --pf-v5-c-alert--BackgroundColor: var(--apiary-caution-soft);
+  --pf-v5-c-alert__icon--Color: var(--apiary-caution);
+  border-inline-start-color: var(--apiary-caution);
+}
+.pf-v5-c-alert.pf-m-success {
+  --pf-v5-c-alert--m-inline--BackgroundColor: var(--apiary-fine-soft);
+  --pf-v5-c-alert--BackgroundColor: var(--apiary-fine-soft);
+  --pf-v5-c-alert__icon--Color: var(--apiary-fine);
+  border-inline-start-color: var(--apiary-fine);
 }
 
-/* Parity viewports per #104's historical browser-suite evidence: 1440x900,
-   820x1180, 390x844, 393x852, 1920x1080, 3840x2160 -- no horizontal
-   overflow, clipping, or zero-size text at any of them. The centered
-   single-column shell needs far less breakpoint-specific rework than the
-   old split layout did; these two tiers only tighten spacing. */
-@media (max-width: 520px) {
-  .pf-v5-c-login__container { padding: 32px 14px; }
-  #kc-header { margin-bottom: 24px; }
-  #kc-header-wrapper { font-size: 2rem; }
-  .pf-v5-c-login__main-header { padding: 20px 18px 5px; }
-  .pf-v5-c-login__main-body { padding: 10px 18px 20px; }
-  .pf-v5-c-login__main::after { padding: 0 18px 20px; }
+/* -- the band under a form (a note, another way in) -- */
+.pf-v5-c-login__main-footer-band {
+  margin-top: 1.5rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--apiary-rule);
+  background: transparent;
+  color: var(--apiary-ink-soft);
+  text-align: start;
+}
+.kc-login-divider,
+.pf-v5-c-divider {
+  --pf-v5-c-divider--BackgroundColor: var(--apiary-rule);
+  border-color: var(--apiary-rule);
+}
+#kc-social-providers::before {
+  content: '';
+  display: block;
+  height: 1px;
+  margin: 1.25rem 0;
+  background: var(--apiary-rule);
+}
+
+/* -- setting up a one-time code: the steps, the picture to scan, the key to type -- */
+#kc-totp-settings {
+  margin: 0 0 1rem;
+  padding-inline-start: 1.25rem;
+  color: var(--apiary-ink);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+#kc-totp-settings li {
+  margin-bottom: 0.75rem;
+}
+#kc-totp-supported-apps {
+  margin: 0.25rem 0 0;
+  padding-inline-start: 1.125rem;
+  color: var(--apiary-ink-soft);
+}
+/* The picture is black on white and has to stay so to be scanned in either
+ * mode. It keeps the size the parent gives it (one module, whole pixels), with
+ * a quiet zone around it; the parent's utility classes centre it with
+ * !important. */
+.kc-qr-code {
+  align-items: flex-start !important;
+}
+.kc-qr-code img {
+  box-sizing: content-box;
+  margin: 0.625rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--apiary-rule);
+  border-radius: 0;
+  background: white;
+  box-shadow: none;
+}
+#kc-totp-secret-key {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  background: var(--apiary-paper-sunk);
+  color: var(--apiary-ink);
+  font-family: var(--apiary-font-mono);
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  word-break: break-all;
+}
+
+/* -- choosing a way to sign in: rows between rules, not a white card. The
+ * parent's utility classes set their colours with !important. -- */
+.pf-v5-c-data-list.select-auth-container {
+  border: 0;
+  border-top: 1px solid var(--apiary-rule);
+  background: transparent;
+}
+.pf-v5-c-data-list__item.pf-m-clickable {
+  border: 0;
+  border-bottom: 1px solid var(--apiary-rule);
+  background: transparent;
+  box-shadow: none;
+}
+.select-auth-box-parent {
+  padding: 0.75rem 0.5rem;
+  background: transparent;
+  cursor: pointer;
+}
+.select-auth-box-parent:is(:hover, :focus-visible) {
+  background: var(--apiary-paper-sunk);
+}
+.pf-v5-c-data-list__cell.pf-m-icon {
+  color: var(--apiary-ink-soft) !important;
+}
+.select-auth-box-headline {
+  margin: 0;
+  color: var(--apiary-ink) !important;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.select-auth-box-desc,
+.pf-v5-c-data-list__cell.select-auth-box-desc {
+  color: var(--apiary-ink-soft) !important;
+  font-size: 0.875rem;
+}
+.pf-v5-c-data-list__item-action,
+.pf-v5-c-data-list__item-action .fa-angle-right {
+  color: var(--apiary-ink-soft) !important;
+}
+
+/* -- a narrow screen: the same column from edge to edge -- */
+@media (max-width: 30rem) {
+  #kc-header {
+    padding: 0 1rem;
+  }
+  .pf-v5-c-login__main {
+    margin-top: 2rem;
+    padding: 0 1rem;
+  }
+  #kc-page-title {
+    font-size: 1.5rem;
+  }
+}
+
+/* -- a system palette (Windows high contrast): edges the palette can draw -- */
+@media (forced-colors: active) {
+  .pf-v5-c-button.pf-m-primary,
+  .pf-v5-c-button.pf-m-secondary,
+  .theme-toggle,
+  .kc-signing-in-as,
+  #kc-totp-secret-key {
+    border: 1px solid ButtonText;
+  }
+  #kc-header-wrapper::before {
+    forced-color-adjust: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

@@ -43,7 +43,11 @@ async function waitForMessageTo(request: APIRequestContext, mailbox: string, tim
 // have no wrapper to theme, confirmed against the real base/email source).
 function htmlPart(message: any): string {
   const raw: string = message.Content.Body;
-  const sections = raw.split(/\r?\n--[^\r\n]*\r?\n/);
+  // The closing boundary ("--…--") is the body's last line and has no line
+  // break after it. Split on it as well: otherwise it stays on the end of
+  // the HTML part and is drawn under the message in every picture, where no
+  // mail reader shows it.
+  const sections = raw.split(/\r?\n--[^\r\n]*(?:\r?\n|$)/);
   const htmlSection = sections.find((s) => /^Content-Type: text\/html/im.test(s));
   if (!htmlSection) throw new Error('no text/html MIME part found in message body');
   const body = htmlSection.replace(/^[\s\S]*?\r?\n\r?\n/, '');
@@ -72,7 +76,7 @@ test.describe('Branded email theme (#91)', () => {
     // completely bare -- no branding, no header, no styling at all
     // (confirmed against the real upstream source for this pinned release,
     // see themes/apiary/email/html/template.ftl's own header comment).
-    expect(html).toMatch(/resources\/[^/"]+\/email\/apiary\/img\/apiary-lockup-for-light\.png/);
+    expect(html).toMatch(/resources\/[^/"]+\/email\/apiary\/img\/apiary-wordmark\.png/);
     expect(html).toContain('apiary-email-card');
     expect(html).toContain('prefers-color-scheme: dark');
     expect(html).toContain("This message was sent by APIARY.");

@@ -1,184 +1,408 @@
-/* APIARY Keycloak account console theme (#91).
-   keycloak.v3's account console is a compiled React SPA (PatternFly v5) --
-   unlike the login theme, there is no FreeMarker markup to override, only
-   this CSS layered on top of the upstream bundle via theme.properties'
-   `styles=`. Component-level rules (form/button/alert) below are
-   deliberately the same selectors and values as ../../login/resources/css/
-   login.css: both themes render the identical PatternFly v5 component
-   library, confirmed live against this exact pinned Keycloak version, so
-   there is no reason for the two to diverge. */
-/* light dark, not a forced dark-only scheme -- matches ../../login/resources/css/login.css's own convention, deferring to the browser/OS preference rather than assuming one. */
-:root { color-scheme: light dark; }
+/* The account pages in the look of the dashboard ("Verbatim").
+ *
+ * Presentation only. keycloak.v3's account console is a compiled React
+ * application on PatternFly 5: there is no markup to override, only this
+ * sheet over the upstream bundle (theme.properties' `styles=`). Every colour
+ * is a role from tokens.css, which follows the system's light or dark mode
+ * and its wish for more contrast. The typefaces, the fields, the buttons and
+ * the messages are the same rules as ../../login/resources/css/login.css:
+ * both render the same component library.
+ *
+ * The page is the dashboard's shell: a bar with the mark on paper, the
+ * navigation beside it with the current page on sunk paper, thin rules,
+ * straight corners, no shadow. */
 
-/* #91: the SPA mounts into `#app` (confirmed live against the real static
-   shell -- `<div id="app">`), not `#root`. Dead selector until now; html/
-   body's own rules already covered the visible background in practice,
-   but a real element should back this instead of a guessed React default. */
-html, body, #app {
+/* -- PatternFly's own variables, answered with the roles. Light and dark come
+ * from the roles themselves, so the same answers hold under its dark class
+ * (which it scopes with :where(), at the weight of :root alone). -- */
+html:root {
+  --pf-v5-global--FontFamily--text: var(--apiary-font-sans);
+  --pf-v5-global--FontFamily--heading: var(--apiary-font-sans);
+  --pf-v5-global--FontFamily--monospace: var(--apiary-font-mono);
+  --pf-v5-global--BackgroundColor--100: var(--apiary-paper);
+  --pf-v5-global--BackgroundColor--200: var(--apiary-paper-sunk);
+  --pf-v5-global--BackgroundColor--light-100: var(--apiary-paper);
+  --pf-v5-global--BackgroundColor--dark-100: var(--apiary-paper);
+  --pf-v5-global--Color--100: var(--apiary-ink);
+  --pf-v5-global--Color--200: var(--apiary-ink-soft);
+  --pf-v5-global--Color--dark-100: var(--apiary-ink);
+  --pf-v5-global--Color--dark-200: var(--apiary-ink-soft);
+  --pf-v5-global--BorderColor--100: var(--apiary-rule);
+  --pf-v5-global--BorderColor--200: var(--apiary-field-rule);
+  --pf-v5-global--BorderColor--300: var(--apiary-rule);
+  --pf-v5-global--primary-color--100: var(--apiary-ink);
+  --pf-v5-global--primary-color--200: var(--apiary-ink);
+  --pf-v5-global--active-color--100: var(--apiary-ink);
+  --pf-v5-global--link--Color: var(--apiary-ink);
+  --pf-v5-global--link--Color--hover: var(--apiary-ink);
+  --pf-v5-global--icon--Color--light: var(--apiary-ink-soft);
+  --pf-v5-global--icon--Color--dark: var(--apiary-ink);
+  --pf-v5-global--danger-color--100: var(--apiary-alarm);
+  --pf-v5-global--danger-color--200: var(--apiary-alarm);
+  --pf-v5-global--warning-color--100: var(--apiary-caution);
+  --pf-v5-global--warning-color--200: var(--apiary-caution);
+  --pf-v5-global--success-color--100: var(--apiary-fine);
+  --pf-v5-global--success-color--200: var(--apiary-fine);
+  --pf-v5-global--info-color--100: var(--apiary-ink);
+  --pf-v5-global--info-color--200: var(--apiary-ink);
+  --pf-v5-global--BorderRadius--sm: 0;
+  --pf-v5-global--BorderRadius--lg: 0;
+  --pf-v5-global--BoxShadow--sm: none;
+  --pf-v5-global--BoxShadow--md: none;
+  --pf-v5-global--BoxShadow--lg: none;
+  --pf-v5-global--BoxShadow--xl: none;
+}
+
+html,
+body,
+#app {
   min-height: 100%;
   margin: 0;
-  background: var(--app-bg);
-  color: var(--text-primary);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--apiary-paper);
+  color: var(--apiary-ink);
+  font-family: var(--apiary-font-sans);
+  letter-spacing: -0.03em;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* ── Masthead ──────────────────────────────────────────────────────────
-   #91: theme.properties' `logo=img/apiary-mark.svg` swaps Keycloak's
-   default logo.svg for the real APIARY brand mark (the login theme instead
-   uses Keycloak's own realm displayName as text branding; account console
-   has no equivalent per-page title slot, so an image mark is the only
-   option here). See img/apiary-mark.svg's own comment for why light/dark
-   swapping needed an SVG wrapper instead of this project's usual
-   .theme-art--light/--dark two-<img> convention (theme/theme.css) -- the
-   masthead only ever renders a single <img>. */
+/* -- the bar: paper under a rule, not PatternFly's black band. The bar wraps
+ * its content in a toolbar with a ground of its own, and the account menu
+ * sets white text; both are answered here. -- */
 .pf-v5-c-masthead {
-  background: var(--toolbar-bg);
-  border-bottom: 1px solid var(--border-subtle);
+  --pf-v5-c-masthead--BackgroundColor: var(--apiary-paper);
+  --pf-v5-c-masthead--item-separator--BackgroundColor: var(--apiary-rule);
+  --pf-v5-c-masthead--c-menu-toggle--Color: var(--apiary-ink);
+  border-bottom: 1px solid var(--apiary-rule);
+  color: var(--apiary-ink);
 }
-.pf-v5-c-masthead__toggle .pf-v5-c-button { color: var(--text-secondary); }
-/* keycloak.v3 wraps the masthead's actual content in a `.pf-v5-c-toolbar`
-   that carries its own hardcoded near-black PatternFly default
-   (rgb(21,21,21)) independent of the masthead's own background -- found
-   live, confirmed via elementFromPoint: the masthead itself correctly
-   resolved to --toolbar-bg, but this nested element painted over it
-   entirely, so every color/theme (light and dark) rendered a solid black
-   bar regardless. */
-.pf-v5-c-masthead .pf-v5-c-toolbar { background: transparent; }
-/* The masthead's own user-menu toggle (username + chevron, top right)
-   hardcodes white text -- invisible in light mode against --toolbar-bg's
-   near-white value (confirmed live: rgb(255,255,255) text on rgb(245,244,240)).
-   Dark mode happened to look fine only because white-on-dark is
-   coincidentally readable, not because this was actually themed. */
+.pf-v5-c-masthead .pf-v5-c-toolbar {
+  --pf-v5-c-toolbar--BackgroundColor: transparent;
+  background: transparent;
+}
+.pf-v5-c-masthead .pf-v5-c-button.pf-m-plain,
 .pf-v5-c-masthead .pf-v5-c-menu-toggle,
 .pf-v5-c-masthead .pf-v5-c-menu-toggle__text,
-.pf-v5-c-masthead .pf-v5-c-menu-toggle__controls {
-  color: var(--text-secondary);
+.pf-v5-c-masthead .pf-v5-c-menu-toggle__controls,
+.pf-v5-c-masthead .pf-v5-c-menu-toggle__toggle-icon {
+  color: var(--apiary-ink);
+}
+.pf-v5-c-masthead .pf-v5-c-menu-toggle {
+  --pf-v5-c-menu-toggle--before--BorderTopColor: var(--apiary-field-rule);
+  --pf-v5-c-menu-toggle--before--BorderRightColor: var(--apiary-field-rule);
+  --pf-v5-c-menu-toggle--before--BorderBottomColor: var(--apiary-field-rule);
+  --pf-v5-c-menu-toggle--before--BorderLeftColor: var(--apiary-field-rule);
+  --pf-v5-c-menu-toggle--hover--before--BorderBottomColor: var(--apiary-ink);
+  --pf-v5-c-menu-toggle--focus--before--BorderBottomColor: var(--apiary-ink);
+  --pf-v5-c-menu-toggle--active--before--BorderBottomColor: var(--apiary-ink);
+  --pf-v5-c-menu-toggle--expanded--before--BorderBottomColor: var(--apiary-ink);
+  --pf-v5-c-menu-toggle--BackgroundColor: transparent;
+  --pf-v5-c-menu-toggle--BorderRadius: 0;
+}
+/* The mark, at the height it has in the dashboard's bar. */
+.pf-v5-c-masthead__brand img {
+  width: auto;
+  height: 1.5rem;
 }
 
-/* The outer `.pf-v5-c-page` wrapper also carries its own hardcoded light
-   PatternFly default (rgb(240,240,240)) -- normally fully occluded by
-   .pf-v5-c-page__main/__sidebar's own backgrounds below, but matched here
-   defensively so no themed surface has an unstyled PatternFly gray
-   showing through any gap (a scrollbar gutter, an unstyled state this
-   version doesn't currently reach, etc). */
-.pf-v5-c-page { background: var(--app-bg); }
-
-/* ── Sidebar navigation ──────────────────────────────────────────────── */
-.pf-v5-c-page__sidebar { background: var(--sidebar-bg); }
-.pf-v5-c-page__sidebar-body { background: transparent; }
-.pf-v5-c-nav__section-title { color: var(--text-muted); font-size: 11px; letter-spacing: 0.02em; text-transform: uppercase; }
+/* -- the page and the navigation beside it -- */
+.pf-v5-c-page {
+  --pf-v5-c-page--BackgroundColor: var(--apiary-paper);
+  --pf-v5-c-page__sidebar--BackgroundColor: var(--apiary-paper);
+  --pf-v5-c-page__sidebar--BoxShadow: none;
+  --pf-v5-c-page__main-section--BackgroundColor: transparent;
+  --pf-v5-c-page__main-section--m-light--BackgroundColor: transparent;
+  --pf-v5-c-page__main-breadcrumb--BackgroundColor: transparent;
+  background: var(--apiary-paper);
+}
+.pf-v5-c-page__sidebar {
+  border-inline-end: 1px solid var(--apiary-rule);
+  background: var(--apiary-paper);
+}
+.pf-v5-c-page__sidebar-body {
+  background: transparent;
+}
+.pf-v5-c-page__main,
+.pf-v5-c-page__main-section {
+  background: transparent;
+}
+.pf-v5-c-nav {
+  --pf-v5-c-nav__link--Color: var(--apiary-ink-soft);
+  --pf-v5-c-nav__link--hover--Color: var(--apiary-ink);
+  --pf-v5-c-nav__link--focus--Color: var(--apiary-ink);
+  --pf-v5-c-nav__link--active--Color: var(--apiary-ink);
+  --pf-v5-c-nav__link--m-current--Color: var(--apiary-ink);
+  --pf-v5-c-nav__link--BackgroundColor: transparent;
+  --pf-v5-c-nav__link--hover--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-nav__link--focus--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-nav__link--active--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-nav__link--m-current--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-nav__link--before--BorderColor: transparent;
+  --pf-v5-c-nav__link--after--BorderColor: transparent;
+  --pf-v5-c-nav__link--m-current--after--BorderColor: transparent;
+  --pf-v5-c-nav__link--hover--after--BorderColor: transparent;
+  --pf-v5-c-nav__item--before--BorderColor: transparent;
+  --pf-v5-c-nav__subnav__link--after--BorderColor: transparent;
+  --pf-v5-c-nav__subnav__link--m-current--after--BorderColor: transparent;
+  --pf-v5-c-nav__subnav__link--hover--after--BorderColor: transparent;
+  --pf-v5-c-nav__toggle--Color: var(--apiary-ink-soft);
+  --pf-v5-c-nav__section-title--Color: var(--apiary-ink-soft);
+  --pf-v5-c-nav__link--FontSize: 0.9375rem;
+}
 .pf-v5-c-nav__link {
-  color: var(--text-secondary);
-  font-size: 13px;
   font-weight: 500;
 }
-.pf-v5-c-nav__link:hover { color: var(--text-primary); background: var(--surface-hover); }
-.pf-v5-c-nav__link.pf-m-current {
-  color: var(--text-primary);
-  background: var(--accent-soft);
-  border-left: 3px solid var(--accent);
-}
-.pf-v5-c-nav__link.pf-m-current::after { border: none; }
-
-/* ── Main content ────────────────────────────────────────────────────── */
-.pf-v5-c-page__main { background: var(--app-bg); }
-.pf-v5-c-page__main-section { background: transparent; }
-.pf-v5-c-content h1, .pf-v5-c-content h2, .pf-v5-c-content h3 {
-  color: var(--text-primary);
-  font-family: var(--font-display);
-  font-weight: 400;
-}
-.pf-v5-c-content p { color: var(--text-secondary); }
-
-.pf-v5-c-card {
-  background: var(--surface-0);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-panel);
-  box-shadow: none;
-}
-.pf-v5-c-card__title { color: var(--text-primary); }
-
-/* ── Forms and buttons ───────────────────────────────────────────────
-   Identical rules to ../../login/resources/css/login.css -- see that
-   file's own comments for why the pf-m-secondary custom-property
-   indirection is required, not optional. */
-.pf-v5-c-form { gap: 16px; }
-.pf-v5-c-form__group { margin: 0 0 16px; }
-.pf-v5-c-form__label, .pf-v5-c-check__label {
-  color: var(--text-primary);
-  font-size: 12px;
+/* The current page stands on sunk paper, in ink, as in the dashboard. */
+.pf-v5-c-nav__link.pf-m-current,
+.pf-v5-c-nav__link.pf-m-current:hover {
+  background-color: var(--apiary-paper-sunk);
+  color: var(--apiary-ink);
   font-weight: 600;
 }
 
-.pf-v5-c-form-control {
-  min-height: 42px;
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-control);
-  background: var(--surface-1);
-  color: var(--text-primary);
+/* -- headings and running text -- */
+/* (The console loads a page's own sheet after this one, so the title is
+ * named at a higher weight than its size classes.) */
+.pf-v5-c-page__main .pf-v5-c-title[class],
+.pf-v5-c-content :is(h1, h2, h3, h4) {
+  color: var(--apiary-ink);
+  font-family: var(--apiary-font-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
-.pf-v5-c-form-control input, .pf-v5-c-form-control textarea, .pf-v5-c-form-control select {
-  min-height: 40px;
-  padding: 9px 11px;
-  background: transparent;
-  color: var(--text-primary);
+.pf-v5-c-content p,
+.pf-v5-c-content small {
+  color: var(--apiary-ink-soft);
+}
+
+/* -- fields -- */
+.pf-v5-c-form {
+  gap: 1.125rem;
+}
+.pf-v5-c-form__group {
+  margin: 0;
+}
+.pf-v5-c-form__group-label {
+  padding-bottom: 0.375rem;
+}
+.pf-v5-c-form__label,
+.pf-v5-c-form__label-text {
+  color: var(--apiary-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+/* The sign of a required field is a note, not an alarm. */
+.pf-v5-c-form__label-required {
+  color: var(--apiary-ink-soft);
+}
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: var(--apiary-paper-over);
+  --pf-v5-c-form-control--Color: var(--apiary-ink);
+  --pf-v5-c-form-control--before--BorderTopColor: var(--apiary-field-rule);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--apiary-field-rule);
+  --pf-v5-c-form-control--before--BorderBottomColor: var(--apiary-field-rule);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--apiary-field-rule);
+  --pf-v5-c-form-control--after--BorderBottomColor: var(--apiary-field-rule);
+  --pf-v5-c-form-control--hover--after--BorderBottomColor: var(--apiary-ink);
+  --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--apiary-ink);
+  --pf-v5-c-form-control--focus--after--BorderBottomWidth: 1px;
+  --pf-v5-c-form-control--m-error--after--BorderBottomColor: var(--apiary-alarm);
+  --pf-v5-c-form-control--m-readonly--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-form-control--BorderRadius: 0;
+  min-height: 2.75rem;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+.pf-v5-c-form-control > :is(input, select, textarea) {
+  color: var(--apiary-ink);
+  font-family: var(--apiary-font-sans);
+}
+/* -- actions: ink on paper, no accent hue -- */
+.pf-v5-c-button {
+  --pf-v5-c-button--BorderRadius: 0;
+  --pf-v5-c-button--FontWeight: 600;
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--apiary-ink);
+  --pf-v5-c-button--m-primary--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-primary--hover--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-primary--focus--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-primary--active--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-secondary--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--BackgroundColor: var(--apiary-paper-over);
+  --pf-v5-c-button--m-secondary--after--BorderColor: var(--apiary-field-rule);
+  --pf-v5-c-button--m-secondary--hover--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--focus--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--focus--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-button--m-secondary--focus--after--BorderColor: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--active--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--active--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-button--m-secondary--active--after--BorderColor: var(--apiary-ink);
+  --pf-v5-c-button--m-link--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-link--hover--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-link--focus--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-link--active--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-control--BackgroundColor: var(--apiary-paper-over);
+  --pf-v5-c-button--m-control--Color: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-control--hover--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-control--focus--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-control--active--Color: var(--apiary-ink);
+  --pf-v5-c-button--m-control--after--BorderTopColor: var(--apiary-field-rule);
+  --pf-v5-c-button--m-control--after--BorderRightColor: var(--apiary-field-rule);
+  --pf-v5-c-button--m-control--after--BorderBottomColor: var(--apiary-field-rule);
+  --pf-v5-c-button--m-control--after--BorderLeftColor: var(--apiary-field-rule);
+  --pf-v5-c-button--m-control--hover--after--BorderBottomColor: var(--apiary-ink);
+  --pf-v5-c-button--m-control--focus--after--BorderBottomColor: var(--apiary-ink);
+  --pf-v5-c-button--m-control--active--after--BorderBottomColor: var(--apiary-ink);
+  letter-spacing: -0.02em;
+}
+.pf-v5-c-button.pf-m-primary,
+.pf-v5-c-button.pf-m-secondary {
+  min-height: 2.5rem;
+}
+.pf-v5-c-button.pf-m-primary:is(:hover, :focus-visible) {
+  background-color: var(--apiary-ink-soft);
+}
+.pf-v5-c-button.pf-m-secondary:is(:hover, :focus-visible) {
+  background-color: var(--apiary-paper-sunk);
+}
+/* An act that removes something says so in the one red, as an edge. */
+.pf-v5-c-button.pf-m-danger {
+  --pf-v5-c-button--m-danger--BackgroundColor: var(--apiary-alarm);
+  --pf-v5-c-button--m-danger--Color: var(--apiary-on-alarm);
+  --pf-v5-c-button--m-danger--hover--BackgroundColor: var(--apiary-alarm);
+  --pf-v5-c-button--m-danger--focus--BackgroundColor: var(--apiary-alarm);
+  --pf-v5-c-button--m-danger--active--BackgroundColor: var(--apiary-alarm);
+}
+.pf-v5-c-button:focus-visible,
+.pf-v5-c-nav__link:focus-visible,
+.pf-v5-c-menu-toggle:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--apiary-ink);
+  outline-offset: 2px;
 }
 .pf-v5-c-form-control:focus-within {
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--border-focus) 22%, transparent);
+  z-index: 1;
+  outline: 2px solid var(--apiary-ink);
+  outline-offset: -1px;
 }
-.pf-v5-c-form-control[aria-invalid="true"], .pf-v5-c-form-control:has(input[aria-invalid="true"]) { border-color: var(--danger); }
-
-.pf-v5-c-input-group { gap: 8px; }
-.pf-v5-c-button {
-  min-height: 40px;
-  border-radius: var(--radius-control);
-  font-weight: 650;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+.pf-v5-c-form-control > :is(input, select, textarea):focus {
+  outline: none;
 }
-.pf-v5-c-button.pf-m-primary { border-color: var(--accent); background: var(--accent); color: var(--text-on-accent); }
-.pf-v5-c-button.pf-m-primary:hover, .pf-v5-c-button.pf-m-primary:focus-visible { border-color: var(--accent-hover); background: var(--accent-hover); }
-.pf-v5-c-button.pf-m-control { border: 1px solid var(--border-strong); background: var(--surface-1); color: var(--text-secondary); }
-.pf-v5-c-button.pf-m-secondary {
-  --pf-v5-c-button--m-secondary--BackgroundColor: var(--surface-1);
-  --pf-v5-c-button--m-secondary--Color: var(--text-secondary);
-  --pf-v5-c-button--m-secondary--after--BorderColor: var(--border-strong);
-  --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--surface-2);
-  --pf-v5-c-button--m-secondary--hover--Color: var(--text-primary);
-  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--border-strong);
-  --pf-v5-c-button--m-secondary--focus--BackgroundColor: var(--surface-2);
-  --pf-v5-c-button--m-secondary--focus--Color: var(--text-primary);
-  --pf-v5-c-button--m-secondary--focus--after--BorderColor: var(--border-focus);
+
+/* -- links stay underlined -- */
+.pf-v5-c-page__main a:not(.pf-v5-c-button, .pf-v5-c-nav__link, .pf-v5-c-jump-links__link),
+.pf-v5-c-page__main .pf-v5-c-button.pf-m-link {
+  color: var(--apiary-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
-.pf-v5-c-button:active { transform: translateY(1px); }
 
-a { color: var(--text-link); text-underline-offset: 3px; }
-a:hover { color: var(--text-link-hover); }
-
+/* -- messages: a tinted ground, a sign and the words; red only for an error -- */
 .pf-v5-c-alert {
-  margin-bottom: 16px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-control);
-  box-shadow: none;
+  --pf-v5-c-alert--BoxShadow: none;
+  --pf-v5-c-alert--BorderTopWidth: 0;
+  --pf-v5-c-alert--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-alert__icon--Color: var(--apiary-ink);
+  --pf-v5-c-alert__title--Color: var(--apiary-ink);
+  --pf-v5-c-alert__title--FontWeight: 500;
+  --pf-v5-c-alert__title--max-lines: none;
+  --pf-v5-c-alert--m-inline--BackgroundColor: var(--apiary-paper-sunk);
+  /* The words stay ink in every kind; the sign and the edge carry the kind. */
+  --pf-v5-c-alert--m-danger__title--Color: var(--apiary-ink);
+  --pf-v5-c-alert--m-warning__title--Color: var(--apiary-ink);
+  --pf-v5-c-alert--m-success__title--Color: var(--apiary-ink);
+  --pf-v5-c-alert--m-info__title--Color: var(--apiary-ink);
+  margin-bottom: 1.25rem;
+  border: 0;
+  border-inline-start: 3px solid var(--apiary-ink);
 }
-.pf-v5-c-alert.pf-m-danger { border-color: color-mix(in srgb, var(--danger) 40%, transparent); background: var(--danger-soft); color: var(--danger-text-on-soft); }
-.pf-v5-c-alert.pf-m-success { border-color: color-mix(in srgb, var(--success) 40%, transparent); background: var(--success-soft); }
-.pf-v5-c-helper-text, .pf-v5-c-form__helper-text, .pf-v5-c-form__helper-text a { font-size: 11px; }
-.pf-v5-c-helper-text__item.pf-m-error, .pf-v5-c-form__helper-text.pf-m-error { color: var(--danger); }
+.pf-v5-c-alert.pf-m-danger {
+  --pf-v5-c-alert--m-inline--BackgroundColor: var(--apiary-alarm-soft);
+  --pf-v5-c-alert--BackgroundColor: var(--apiary-alarm-soft);
+  --pf-v5-c-alert__icon--Color: var(--apiary-alarm);
+  border-inline-start-color: var(--apiary-alarm);
+}
+.pf-v5-c-alert.pf-m-warning {
+  --pf-v5-c-alert--m-inline--BackgroundColor: var(--apiary-caution-soft);
+  --pf-v5-c-alert--BackgroundColor: var(--apiary-caution-soft);
+  --pf-v5-c-alert__icon--Color: var(--apiary-caution);
+  border-inline-start-color: var(--apiary-caution);
+}
+.pf-v5-c-alert.pf-m-success {
+  --pf-v5-c-alert--m-inline--BackgroundColor: var(--apiary-fine-soft);
+  --pf-v5-c-alert--BackgroundColor: var(--apiary-fine-soft);
+  --pf-v5-c-alert__icon--Color: var(--apiary-fine);
+  border-inline-start-color: var(--apiary-fine);
+}
 
-/* ── Data lists (device activity, applications) ───────────────────────
-   #91: despite looking like tables, both of these render as
-   `.pf-v5-c-data-list`/`.pf-v5-c-description-list` (confirmed live by
-   inspecting the real classes on both pages, not guessed from how they
-   look) -- this Keycloak version's account console never uses a real
-   PatternFly Table component anywhere reachable from this realm's enabled
-   features. A `.pf-v5-c-table` rule block lived here before this comment;
-   it matched zero real elements and has been removed rather than kept as
-   defensive dead weight. Header/cell text and expanded description-list
-   rows (the `>` chevron detail view) already render correctly via
-   inheritance from html/body/#app above plus PatternFly's own
-   `pf-v5-theme-dark` class toggling -- verified live in both themes,
-   nothing here needs its own override. */
-.pf-v5-c-data-list { background: transparent; }
-.pf-v5-c-data-list__item { background: transparent; border-bottom: 1px solid var(--border-subtle); }
+/* -- lists of devices, applications and credentials: rows between rules -- */
+.pf-v5-c-data-list {
+  --pf-v5-c-data-list--BorderTopColor: var(--apiary-rule);
+  --pf-v5-c-data-list__item--BackgroundColor: transparent;
+  --pf-v5-c-data-list__item--BorderBottomColor: var(--apiary-rule);
+  --pf-v5-c-data-list__item--before--BackgroundColor: transparent;
+  --pf-v5-c-data-list__item--m-expanded--before--BackgroundColor: var(--apiary-ink);
+  --pf-v5-c-data-list__expandable-content--BoxShadow: none;
+  --pf-v5-c-data-list__expandable-content-body--BackgroundColor: transparent;
+  background: transparent;
+}
+.pf-v5-c-data-list__item {
+  background: transparent;
+}
+.pf-v5-c-description-list {
+  --pf-v5-c-description-list__term--Color: var(--apiary-ink-soft);
+}
+.pf-v5-c-label {
+  --pf-v5-c-label--BorderRadius: 0;
+  --pf-v5-c-label--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-label__content--Color: var(--apiary-ink);
+  --pf-v5-c-label__content--before--BorderColor: transparent;
+  --pf-v5-c-label__icon--Color: var(--apiary-ink-soft);
+}
+
+/* -- what opens over the page: menus and dialogs on raised paper, edged -- */
+.pf-v5-c-menu {
+  --pf-v5-c-menu--BackgroundColor: var(--apiary-paper-over);
+  --pf-v5-c-menu--BoxShadow: none;
+  --pf-v5-c-menu__item--Color: var(--apiary-ink);
+  --pf-v5-c-menu__list-item--hover--BackgroundColor: var(--apiary-paper-sunk);
+  --pf-v5-c-menu__list-item--focus-within--BackgroundColor: var(--apiary-paper-sunk);
+  border: 1px solid var(--apiary-field-rule);
+}
+.pf-v5-c-modal-box {
+  --pf-v5-c-modal-box--BackgroundColor: var(--apiary-paper-over);
+  --pf-v5-c-modal-box--BoxShadow: none;
+  border: 1px solid var(--apiary-field-rule);
+}
+.pf-v5-c-backdrop {
+  --pf-v5-c-backdrop--BackgroundColor: color-mix(in srgb, var(--apiary-tape) 55%, transparent);
+}
+.pf-v5-c-jump-links {
+  --pf-v5-c-jump-links__link--Color: var(--apiary-ink-soft);
+  --pf-v5-c-jump-links__link-text--Color: var(--apiary-ink-soft);
+  --pf-v5-c-jump-links__link--hover__link-text--Color: var(--apiary-ink);
+  --pf-v5-c-jump-links__item--m-current__link-text--Color: var(--apiary-ink);
+  --pf-v5-c-jump-links__link--before--BorderColor: var(--apiary-rule);
+  --pf-v5-c-jump-links__item--m-current__link--before--BorderColor: var(--apiary-ink);
+  --pf-v5-c-jump-links__list--before--BorderColor: var(--apiary-rule);
+}
+@media (forced-colors: active) {
+  .pf-v5-c-button.pf-m-primary,
+  .pf-v5-c-button.pf-m-secondary,
+  .pf-v5-c-nav__link.pf-m-current {
+    border: 1px solid ButtonText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

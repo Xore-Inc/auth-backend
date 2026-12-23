@@ -15,6 +15,14 @@ Legend: **Covered** = styled and verified against inherited markup.
 right now — explicitly out of scope per this matrix, not silently
 untested.
 
+**2026-12-23:** the look was replaced by the dashboard's ("Verbatim",
+`docs/THEME-GUIDE.md`); the statuses below describe coverage and did not
+change with it. The realm facts were not read again for that change. New in
+the suite: `login-username.ftl` and `login-password.ftl` as Keycloak itself
+renders them when a browser flow asks for the username first (one test
+client signs in through such a flow, `test/global-setup.ts`), in light and
+dark, with a wrong password, at every viewport.
+
 ## Realm facts this matrix is built from
 
 | Setting | Value |

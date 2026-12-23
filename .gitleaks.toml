@@ -22,6 +22,10 @@ regexes = [
   # upstream files and pins. Same historical-diff-scanning reasoning as
   # the entry above applies.
   '''875e62f5de85fc0dfa15028b74b8bc3f3a885aebe539465035441f4e41adbfd5''',
+  # The same line of keycloak.lock after the change of look: the sha256 of
+  # themes/apiary/login/resources/js/xore-auth.js as committed (anyone can
+  # recompute it from the file beside it).
+  '''bb4bbab7f39454aa79017c4c03b74b8e854a5230169e39fc89fb76e62cc818c9''',
   '''3c2779a8ca03f9d6df6ba5bba0a263131a514c2b''',
   # The same line of keycloak.lock after the change of look: the sha256 of
   # themes/apiary/login/resources/js/xore-auth.js as committed (anyone can
