@@ -49,7 +49,7 @@
           <tr>
             <td class="apiary-email-head" align="${(ltr)?then('left','right')}" style="padding: 0 0 20px; border-bottom:1px solid #17171a;">
               <#if url??>
-                <img src="${url.resourcesUrl}/img/apiary-wordmark.png" width="111" height="24" alt="APIARY" style="display:block; width:111px; height:24px; border:0; background:#ffe600; color:#17171a; font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:18px; font-weight:bold; line-height:24px; text-align:center;">
+                <img src="${url.resourcesUrl}/img/apiary-wordmark-c2324131.png" width="111" height="24" alt="APIARY" style="display:block; width:111px; height:24px; border:0; background:#ffe600; color:#17171a; font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:18px; font-weight:bold; line-height:24px; text-align:center;">
               <#else>
                 <span style="display:inline-block; padding:2px 8px; background:#ffe600; color:#17171a; font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:18px; font-weight:bold; line-height:24px;">APIARY</span>
               </#if>

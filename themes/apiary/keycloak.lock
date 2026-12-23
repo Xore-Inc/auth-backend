@@ -50,7 +50,7 @@ html/template.ftl = 1e2a39459aa8211afadfba39db4ee4aad38ab8624c53a39fe1500f076f5d
 # exhaustive list of everything template.ftl renders -- only what this
 # theme's own CSS reaches into. Re-derive with:
 #   grep -oE '#[a-zA-Z][a-zA-Z0-9_-]*|\.pf-v5-c-[a-zA-Z0-9_-]*(__[a-zA-Z0-9_-]+)?' \
-#     themes/apiary/login/resources/css/login.css | sort -u
+#     themes/apiary/login/resources/css/login-*.css | sort -u
 hooks = #device_user_code, #kc-form-options, #kc-header, #kc-header-wrapper,
         #kc-info-wrapper, #kc-page-title, #kc-registration,
         #kc-social-providers, #kc-totp-secret-key, #kc-totp-settings,
@@ -76,10 +76,10 @@ hooks = #device_user_code, #kc-form-options, #kc-header, #kc-header-wrapper,
 # #103's interaction layer. Own file (not vendored upstream/third-party
 # code), so this is a content hash of what's actually committed, not a
 # provenance pin like [upstream_files] above -- re-derive with
-# `sha256sum themes/apiary/login/resources/js/xore-auth.js` after any edit.
+# `sha256sum themes/apiary/login/resources/js/xore-auth-*.js` after any edit.
 xore-auth.js = bb4bbab7f39454aa79017c4c03b74b8e854a5230169e39fc89fb76e62cc818c9
 
-# theme.properties: scripts=js/xore-auth.js -- loaded via
+# theme.properties: scripts=js/xore-auth-<hash>.js -- loaded via
 # base/login/template.ftl's `<#elseif properties.scripts?has_content>`
 # branch as a plain blocking <script src=... type="text/javascript">` in
 # <head> (NOT type="module"), which is load-bearing: a reader's chosen mode

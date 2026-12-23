@@ -25,11 +25,11 @@
 # the copies byte for byte and checks every file below against its hash
 # (.github/workflows/theme.yml: sha256sum --check on this file, from
 # themes/apiary/).
-ffa128da74ba60d729259615fd88f94ff82a8e62bdc501dec252b5f2e23e86d7  login/resources/css/tokens.css
-57cdf9efc21265e39acf951554d0c8d41935cee59aa4c4e921f75fb883da8a21  login/resources/img/apiary-mark.svg
-f310ceeb42572f549045ed93249c1f22dda7a37803bd13e52ee613edee7a24a3  login/resources/img/favicon.ico
-3fa1fa7e990377c87018d62f356cc42b8db39fd88cee5724431e9f0d63b7f32f  login/resources/fonts/atkinson-hyperlegible-mono-latin-ext-wght-normal.woff2
-2706b1ee4f452e744ea91f7e4908cbde9c5d35521bf5ffffc71a382a2de89613  login/resources/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2
-ee9eeb232cc1fe7979dad813a570f4b19f1eb4496daf56c94ec9de63abdb2936  login/resources/fonts/schibsted-grotesk-latin-ext-wght-normal.woff2
-4c8b93f431d462c696e12b9d6a033feb3394d36e66e781357c496b95d8a75e05  login/resources/fonts/schibsted-grotesk-latin-wght-normal.woff2
-c23241312cd50cd332c681d820a0ccaa4b05204c0a29681799a714b14279199a  email/resources/img/apiary-wordmark.png
+ffa128da74ba60d729259615fd88f94ff82a8e62bdc501dec252b5f2e23e86d7  login/resources/css/tokens-ffa128da.css
+57cdf9efc21265e39acf951554d0c8d41935cee59aa4c4e921f75fb883da8a21  login/resources/img/apiary-mark-57cdf9ef.svg
+f310ceeb42572f549045ed93249c1f22dda7a37803bd13e52ee613edee7a24a3  login/resources/img/favicon-f310ceeb.ico
+3fa1fa7e990377c87018d62f356cc42b8db39fd88cee5724431e9f0d63b7f32f  login/resources/fonts/atkinson-hyperlegible-mono-latin-ext-wght-normal-3fa1fa7e.woff2
+2706b1ee4f452e744ea91f7e4908cbde9c5d35521bf5ffffc71a382a2de89613  login/resources/fonts/atkinson-hyperlegible-mono-latin-wght-normal-2706b1ee.woff2
+ee9eeb232cc1fe7979dad813a570f4b19f1eb4496daf56c94ec9de63abdb2936  login/resources/fonts/schibsted-grotesk-latin-ext-wght-normal-ee9eeb23.woff2
+4c8b93f431d462c696e12b9d6a033feb3394d36e66e781357c496b95d8a75e05  login/resources/fonts/schibsted-grotesk-latin-wght-normal-4c8b93f4.woff2
+c23241312cd50cd332c681d820a0ccaa4b05204c0a29681799a714b14279199a  email/resources/img/apiary-wordmark-c2324131.png

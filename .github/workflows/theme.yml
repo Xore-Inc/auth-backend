@@ -41,22 +41,29 @@ jobs:
           grep -Fxq 'parent=keycloak.v2' themes/apiary/login/theme.properties
           # #99: the parent's own sheet loads before the look, which adds to
           # it and never replaces it -- css/styles.css is keycloak.v2's.
-          grep -Fxq 'styles=css/styles.css css/tokens.css css/fonts.css css/login.css' themes/apiary/login/theme.properties
+          # The names carry a content hash (#124, checked in the next step).
+          h='[0-9a-f]{8}'
+          grep -Exq "styles=css/styles\.css css/tokens-$h\.css css/fonts-$h\.css css/login-$h\.css" themes/apiary/login/theme.properties
           # #91: Keycloak resolves theme resources per theme type, so login/
           # and account/ cannot share one file on disk. Each copy in account/
           # is compared with login/'s (which theme.lock pins), so the two can
           # not drift apart unseen.
-          for f in css/tokens.css css/fonts.css img/apiary-mark.svg; do
-            cmp "themes/apiary/login/resources/$f" "themes/apiary/account/resources/$f"
+          for f in 'css/tokens-*.css' 'css/fonts-*.css' 'img/apiary-mark-*.svg'; do
+            # The pattern matches one file in each; a different content has a different name.
+            diff <(cd themes/apiary/login/resources && sha256sum $f) <(cd themes/apiary/account/resources && sha256sum $f)
           done
           diff -r themes/apiary/login/resources/fonts themes/apiary/account/resources/fonts
           grep -Fxq 'parent=keycloak.v3' themes/apiary/account/theme.properties
-          grep -Fxq 'styles=css/tokens.css css/fonts.css css/account.css' themes/apiary/account/theme.properties
+          grep -Exq "styles=css/tokens-$h\.css css/fonts-$h\.css css/account-$h\.css" themes/apiary/account/theme.properties
           # The look makes no request outside the identity provider.
           if grep -REn 'https?://' themes/apiary/login/resources/css themes/apiary/account/resources/css; then
             printf 'A stylesheet names an outside address\n' >&2
             exit 1
           fi
+      # Browsers and the delivery network keep a theme file for 30 days under
+      # its address: a changed file must have a new name (#124).
+      - name: A changed theme file has a new name
+        run: python3 .github/scripts/theme-names.py
       - name: Verify Keycloak compatibility record (#101)
         shell: bash
         run: .github/scripts/verify-keycloak-compat.sh
@@ -78,14 +85,18 @@ jobs:
         working-directory: test
         run: |
           docker compose -f docker-compose.test.yml up -d
-          for i in $(seq 1 40); do
-            status="$(docker inspect test-keycloak-1 --format '{{.State.Health.Status}}' 2>/dev/null || echo starting)"
-            [ "$status" = "healthy" ] && exit 0
-            sleep 3
+          for name in test-keycloak-1 test-keycloak-cached-1; do
+            for i in $(seq 1 60); do
+              status="$(docker inspect "$name" --format '{{.State.Health.Status}}' 2>/dev/null || echo starting)"
+              [ "$status" = "healthy" ] && break
+              sleep 3
+            done
+            if [ "$status" != "healthy" ]; then
+              echo "$name did not become healthy in time" >&2
+              docker logs "$name" || true
+              exit 1
+            fi
           done
-          echo "Keycloak did not become healthy in time" >&2
-          docker logs test-keycloak-1 || true
-          exit 1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22

@@ -140,7 +140,7 @@ test.describe('Personal info (#91)', () => {
           // (found live building this: an XML comment containing a literal
           // double hyphen silently broke the whole file this way).
           const brand = page.locator('.pf-v5-c-masthead img').first();
-          await expect(brand).toHaveAttribute('src', /apiary-mark\.svg$/);
+          await expect(brand).toHaveAttribute('src', /apiary-mark-[0-9a-f]{8}\.svg$/);
           const brandSize = await brand.evaluate((el: HTMLImageElement) => ({ w: el.naturalWidth, h: el.naturalHeight }));
           // The mark is the dashboard's own file, a square without a size of
           // its own: the browser gives it a default one, never zero.
@@ -335,7 +335,9 @@ const KNOWN_UNREACHABLE_SELECTORS = new Set(['.pf-v5-c-modal-box', '.pf-v5-c-bac
 
 test.describe('Account theme DOM-hook compatibility (#91, #101 analogue)', () => {
   test('every account.css selector matches a real element on a visited page', async ({ page, baseURL }) => {
-    const cssPath = path.resolve(__dirname, '../../themes/apiary/account/resources/css/account.css');
+    // The sheet's name carries a hash of its content (#124).
+    const cssDir = path.resolve(__dirname, '../../themes/apiary/account/resources/css');
+    const cssPath = path.join(cssDir, fs.readdirSync(cssDir).find((name) => /^account-[0-9a-f]{8}\.css$/.test(name))!);
     const css = fs.readFileSync(cssPath, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     // Extract simple class/ID selectors only (not combinators/pseudo-classes/
     // custom-property names) -- good enough to catch a renamed PatternFly
