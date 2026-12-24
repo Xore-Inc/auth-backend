@@ -919,3 +919,107 @@ test.describe('#107 RTL / 200% zoom / forced-colors', () => {
     await health.assertHealthy();
   });
 });
+
+test.describe('#107 reduced motion', () => {
+  // Checks what the browser actually computes, not the CSS text: with
+  // prefers-reduced-motion no transition or animation may run on any element
+  // of the sign-in page. Measured 2026-12-24: the sign-in page has no
+  // running motion even without the preference (control count 0), so this
+  // proves the absence of motion; the theme's rule is a safeguard for motion
+  // added later, not something this page exercises today.
+  const runningMotion = (page: Page) =>
+    page.evaluate(() => {
+      const found: string[] = [];
+      for (const el of Array.from(document.querySelectorAll('*'))) {
+        const cs = getComputedStyle(el);
+        const transition = cs.transitionDuration.split(',').some((d) => parseFloat(d) > 0);
+        const animation = cs.animationName !== 'none' && cs.animationDuration.split(',').some((d) => parseFloat(d) > 0);
+        if (transition || animation) found.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)}`);
+      }
+      return found;
+    });
+
+  test('reduced motion: no transition or animation runs on the sign-in page', async ({ page, baseURL }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(authUrl(baseURL!));
+    await page.waitForSelector('#username');
+    expect(await runningMotion(page)).toEqual([]);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    await page.waitForSelector('#username');
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+    expect(await runningMotion(page)).toEqual([]);
+  });
+});
+
+test.describe('#107 update profile (UPDATE_PROFILE required action)', () => {
+  // docs/PAGE-MATRIX.md row user-profile-commons.ftl: the page was a Gap.
+  // A throwaway user with the UPDATE_PROFILE required action is created for
+  // this one test (realm-admin REST, deleted afterwards, pass or fail), so
+  // the shared fixture users keep their baselines.
+  const USER = 'test-user-update-profile';
+
+  async function withProfileUser(baseURL: string, fn: () => Promise<void>) {
+    const token = await adminToken(baseURL);
+    const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+    const users = `${baseURL}/admin/realms/test-apiary/users`;
+    const find = async () => {
+      const res = await fetch(`${users}?username=${USER}&exact=true`, { headers });
+      return (await res.json()) as { id: string }[];
+    };
+    for (const u of await find()) await fetch(`${users}/${u.id}`, { method: 'DELETE', headers });
+    const created = await fetch(users, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        username: USER,
+        email: `${USER}@example.invalid`,
+        emailVerified: true,
+        enabled: true,
+        requiredActions: ['UPDATE_PROFILE'],
+        credentials: [{ type: 'password', value: 'test-password-only', temporary: false }],
+      }),
+    });
+    if (created.status !== 201) throw new Error(`creating ${USER} failed: ${created.status} ${await created.text()}`);
+    // The realm's default required actions (CONFIGURE_TOTP) are added at
+    // creation, so the representation is replaced with UPDATE_PROFILE only.
+    const [made] = await find();
+    const rep = await (await fetch(`${users}/${made.id}`, { headers })).json();
+    const put = await fetch(`${users}/${made.id}`, { method: 'PUT', headers, body: JSON.stringify({ ...rep, requiredActions: ['UPDATE_PROFILE'] }) });
+    if (put.status !== 204) throw new Error(`setting required actions failed: ${put.status} ${await put.text()}`);
+    try {
+      await fn();
+    } finally {
+      for (const u of await find()) await fetch(`${users}/${u.id}`, { method: 'DELETE', headers });
+    }
+  }
+
+  test('update-profile page renders in the theme and completes the required action', async ({ page, baseURL }) => {
+    await withProfileUser(baseURL!, async () => {
+      await stubLandingPage(page);
+      const health = await trackPageHealth(page, baseURL!);
+      await page.goto(authUrl(baseURL!));
+      await page.waitForSelector('#username');
+      await page.locator('#username').fill(USER);
+      await page.locator('#username').press('Enter');
+      await page.locator('#password').fill('test-password-only');
+      await submit(page);
+
+      const firstName = page.locator('input[name="firstName"]');
+      await expect(firstName).toBeVisible();
+      await expect(page.locator('input[name="lastName"]')).toBeVisible();
+      const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      expect(hasOverflow).toBe(false);
+      const cardBox = await page.locator('.pf-v5-c-login__main').boundingBox();
+      expect(cardBox).not.toBeNull();
+      expect(cardBox!.x).toBeGreaterThanOrEqual(0);
+
+      await firstName.fill('Test');
+      await page.locator('input[name="lastName"]').fill('Profile');
+      await submit(page);
+      await page.waitForURL(/theme-test-landing/);
+      await health.assertHealthy();
+    });
+  });
+});

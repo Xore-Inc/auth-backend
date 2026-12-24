@@ -17,7 +17,12 @@ untested.
 
 **2026-12-23:** the look was replaced by the dashboard's ("Verbatim",
 `docs/THEME-GUIDE.md`); the statuses below describe coverage and did not
-change with it. The realm facts were not read again for that change. New in
+change with it. **2026-12-24:** the rows that were not re-run after that
+change (right-to-left, 200% zoom, forced colors, reduced motion, update
+profile) were run on main 2e84415 with the repository's own test setup,
+against the disposable test realm only: RTL, zoom and forced colors 18 of
+18 passed (six viewports), the update-profile test 6 of 6, the reduced-motion
+test 6 of 6; the full suite 208 passed, 0 failed, 80 skipped by project scope. The realm facts were not read again for that change. New in
 the suite: `login-username.ftl` and `login-password.ftl` as Keycloak itself
 renders them when a browser flow asks for the username first (one test
 client signs in through such a flow, `test/global-setup.ts`), in light and
@@ -75,7 +80,7 @@ step, since the realm never added a WebAuthn executor to a custom flow.
 | Base-inherited `info.ftl` | E.g. "email sent" confirmations after reset-password | Partial | compact server error / confirmation state |
 | Base-inherited `logout-confirm.ftl` | Standard logout | Partial | — |
 | `delete-account-confirm.ftl` / `delete-credential.ftl` | Account console self-service, not the login flow proper | Not in scope for this pass | — |
-| `user-profile-commons.ftl` (update profile) | `UPDATE_PROFILE` required action, opt-in | Gap | — |
+| `user-profile-commons.ftl` (update profile) | `UPDATE_PROFILE` required action, opt-in | Covered (2026-12-24) — `test/specs/login.spec.ts` "update-profile page renders in the theme and completes the required action": a throwaway user with only `UPDATE_PROFILE` is created and removed per test; the page renders, has no overflow, completes, and no console error or CSP violation, on all six viewports | — |
 
 ## What's actually done vs. still open
 
@@ -105,12 +110,13 @@ covered by shell inheritance and left unverified) --
   "Cancel" AIA button, "Try another way", and "Switch organization".
   Fixed in `login.css` for every page at once.
 
-**Still open**, now #107's scope specifically (not re-litigated here):
+**Still open** after 2026-12-24:
 
-- RTL, 200% zoom, forced-colors, and CSP-specific assertions -- not yet
-  verified against a running instance.
-- Reduced-motion is still only asserted structurally (the static CSS rule
-  exists), not simulated/verified in the browser.
+- Reduced motion: now checked in the browser (`reducedMotion: 'reduce'`,
+  computed transitions and animations on every element of the sign-in page:
+  none). The sign-in page has no motion even without the preference (control
+  count 0), so the theme's rule is a safeguard for motion added later, not
+  something this page exercises today.
 - Whether to enable `select-authenticator.ftl`'s trigger condition (a
   WebAuthn ALTERNATIVE execution) in the *production* realm remains a
   separate decision for whoever owns realm config (Xore-Inc/APIARY) -- this
