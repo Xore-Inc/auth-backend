@@ -10,7 +10,7 @@
  *
  * The page is the dashboard's shell: a bar with the mark on paper, the
  * navigation beside it with the current page on sunk paper, thin rules,
- * straight corners, no shadow. */
+ * round corners on what has a ground of its own, no shadow. */
 
 /* -- PatternFly's own variables, answered with the roles. Light and dark come
  * from the roles themselves, so the same answers hold under its dark class
@@ -45,8 +45,8 @@ html:root {
   --pf-v5-global--success-color--200: var(--apiary-fine);
   --pf-v5-global--info-color--100: var(--apiary-ink);
   --pf-v5-global--info-color--200: var(--apiary-ink);
-  --pf-v5-global--BorderRadius--sm: 0;
-  --pf-v5-global--BorderRadius--lg: 0;
+  --pf-v5-global--BorderRadius--sm: 0.375rem;
+  --pf-v5-global--BorderRadius--lg: 0.75rem;
   --pf-v5-global--BoxShadow--sm: none;
   --pf-v5-global--BoxShadow--md: none;
   --pf-v5-global--BoxShadow--lg: none;
@@ -96,7 +96,10 @@ body,
   --pf-v5-c-menu-toggle--active--before--BorderBottomColor: var(--apiary-ink);
   --pf-v5-c-menu-toggle--expanded--before--BorderBottomColor: var(--apiary-ink);
   --pf-v5-c-menu-toggle--BackgroundColor: transparent;
-  --pf-v5-c-menu-toggle--BorderRadius: 0;
+  border-radius: 0.625rem;
+}
+.pf-v5-c-menu-toggle::before {
+  border-radius: inherit;
 }
 /* The mark, at the height it has in the dashboard's bar. */
 .pf-v5-c-masthead__brand img {
@@ -207,39 +210,43 @@ body,
   --pf-v5-c-form-control--focus--after--BorderBottomWidth: 1px;
   --pf-v5-c-form-control--m-error--after--BorderBottomColor: var(--apiary-alarm);
   --pf-v5-c-form-control--m-readonly--BackgroundColor: var(--apiary-paper-sunk);
-  --pf-v5-c-form-control--BorderRadius: 0;
+  border-radius: 0.625rem;
   min-height: 2.75rem;
   font-size: 1rem;
   letter-spacing: -0.01em;
+}
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  border-radius: inherit;
 }
 .pf-v5-c-form-control > :is(input, select, textarea) {
   color: var(--apiary-ink);
   font-family: var(--apiary-font-sans);
 }
-/* -- actions: ink on paper, no accent hue -- */
+/* -- actions: the one main button in the marker, the others filled with ink; no edge -- */
 .pf-v5-c-button {
-  --pf-v5-c-button--BorderRadius: 0;
+  --pf-v5-c-button--BorderRadius: 0.625rem;
   --pf-v5-c-button--FontWeight: 600;
-  --pf-v5-c-button--m-primary--BackgroundColor: var(--apiary-ink);
-  --pf-v5-c-button--m-primary--Color: var(--apiary-paper);
-  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--apiary-ink-soft);
-  --pf-v5-c-button--m-primary--hover--Color: var(--apiary-paper);
-  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--apiary-ink-soft);
-  --pf-v5-c-button--m-primary--focus--Color: var(--apiary-paper);
-  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--apiary-ink-soft);
-  --pf-v5-c-button--m-primary--active--Color: var(--apiary-paper);
-  --pf-v5-c-button--m-secondary--Color: var(--apiary-ink);
-  --pf-v5-c-button--m-secondary--BackgroundColor: var(--apiary-paper-over);
-  --pf-v5-c-button--m-secondary--after--BorderColor: var(--apiary-field-rule);
-  --pf-v5-c-button--m-secondary--hover--Color: var(--apiary-ink);
-  --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--apiary-paper-sunk);
-  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--apiary-ink);
-  --pf-v5-c-button--m-secondary--focus--Color: var(--apiary-ink);
-  --pf-v5-c-button--m-secondary--focus--BackgroundColor: var(--apiary-paper-sunk);
-  --pf-v5-c-button--m-secondary--focus--after--BorderColor: var(--apiary-ink);
-  --pf-v5-c-button--m-secondary--active--Color: var(--apiary-ink);
-  --pf-v5-c-button--m-secondary--active--BackgroundColor: var(--apiary-paper-sunk);
-  --pf-v5-c-button--m-secondary--active--after--BorderColor: var(--apiary-ink);
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--apiary-mark);
+  --pf-v5-c-button--m-primary--Color: var(--apiary-on-mark);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: color-mix(in srgb, var(--apiary-mark) 86%, var(--apiary-on-mark));
+  --pf-v5-c-button--m-primary--hover--Color: var(--apiary-on-mark);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: color-mix(in srgb, var(--apiary-mark) 86%, var(--apiary-on-mark));
+  --pf-v5-c-button--m-primary--focus--Color: var(--apiary-on-mark);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: color-mix(in srgb, var(--apiary-mark) 86%, var(--apiary-on-mark));
+  --pf-v5-c-button--m-primary--active--Color: var(--apiary-on-mark);
+  --pf-v5-c-button--m-secondary--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-secondary--BackgroundColor: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--after--BorderColor: transparent;
+  --pf-v5-c-button--m-secondary--hover--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-secondary--hover--after--BorderColor: transparent;
+  --pf-v5-c-button--m-secondary--focus--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-secondary--focus--BackgroundColor: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-secondary--focus--after--BorderColor: transparent;
+  --pf-v5-c-button--m-secondary--active--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-secondary--active--BackgroundColor: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-secondary--active--after--BorderColor: transparent;
   --pf-v5-c-button--m-link--Color: var(--apiary-ink);
   --pf-v5-c-button--m-link--hover--Color: var(--apiary-ink);
   --pf-v5-c-button--m-link--focus--Color: var(--apiary-ink);
@@ -263,10 +270,16 @@ body,
   min-height: 2.5rem;
 }
 .pf-v5-c-button.pf-m-primary:is(:hover, :focus-visible) {
-  background-color: var(--apiary-ink-soft);
+  background-color: color-mix(in srgb, var(--apiary-mark) 86%, var(--apiary-on-mark));
 }
 .pf-v5-c-button.pf-m-secondary:is(:hover, :focus-visible) {
-  background-color: var(--apiary-paper-sunk);
+  background-color: var(--apiary-ink-soft);
+}
+/* The marker is pale on white paper: more contrast draws its edge. */
+@media (prefers-contrast: more) {
+  .pf-v5-c-button.pf-m-primary {
+    outline: 1px solid var(--apiary-ink);
+  }
 }
 /* An act that removes something says so in the one red, as an edge. */
 .pf-v5-c-button.pf-m-danger {
@@ -357,7 +370,7 @@ a:focus-visible {
   --pf-v5-c-description-list__term--Color: var(--apiary-ink-soft);
 }
 .pf-v5-c-label {
-  --pf-v5-c-label--BorderRadius: 0;
+  --pf-v5-c-label--BorderRadius: 0.375rem;
   --pf-v5-c-label--BackgroundColor: var(--apiary-paper-sunk);
   --pf-v5-c-label__content--Color: var(--apiary-ink);
   --pf-v5-c-label__content--before--BorderColor: transparent;

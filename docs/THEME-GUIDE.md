@@ -24,8 +24,9 @@ version changes.
 ## The look
 
 The theme wears the dashboard's look ("Verbatim", `Xore-Inc/apiary-dashboard`,
-`DESIGN.md` there): paper and ink, thin rules, straight corners, no shadow,
-red only for an error, links underlined, the mark in the bar. The sign-in
+`DESIGN.md` there): paper and ink, thin rules, round corners (0.625rem for
+buttons and fields), no shadow, the one main button in the marker and every
+other button filled with ink, red only for an error, links underlined, the mark in the bar. The sign-in
 page is the dashboard's shell before anyone is in it; the account pages are
 that shell with its navigation.
 

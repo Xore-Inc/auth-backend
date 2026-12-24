@@ -6,7 +6,7 @@
  * for more contrast; a reader's own choice (xore-auth.js) sets data-theme.
  *
  * The page is the dashboard's shell before anyone is in it: the same bar with
- * the mark, paper, ink, thin rules, straight corners, no shadow, and one
+ * the mark, paper, ink, thin rules, round corners, no shadow, and one
  * column under an ink rule. Sizes are in rem so the page follows the reader's
  * text size; sides are logical so it mirrors for a right-to-left language. */
 
@@ -51,8 +51,8 @@ html:root {
   --pf-v5-global--success-color--200: var(--apiary-fine);
   --pf-v5-global--info-color--100: var(--apiary-ink);
   --pf-v5-global--info-color--200: var(--apiary-ink);
-  --pf-v5-global--BorderRadius--sm: 0;
-  --pf-v5-global--BorderRadius--lg: 0;
+  --pf-v5-global--BorderRadius--sm: 0.375rem;
+  --pf-v5-global--BorderRadius--lg: 0.75rem;
   --pf-v5-global--BoxShadow--sm: none;
   --pf-v5-global--BoxShadow--md: none;
   --pf-v5-global--BoxShadow--lg: none;
@@ -274,7 +274,7 @@ body > .theme-toggle {
   --pf-v5-c-form-control--focus--after--BorderBottomWidth: 1px;
   --pf-v5-c-form-control--m-error--after--BorderBottomColor: var(--apiary-alarm);
   --pf-v5-c-form-control--m-readonly--BackgroundColor: var(--apiary-paper-sunk);
-  --pf-v5-c-form-control--BorderRadius: 0;
+  border-radius: 0.625rem;
   min-height: 2.75rem;
   font-size: 1rem;
   letter-spacing: -0.01em;
@@ -287,6 +287,12 @@ body > .theme-toggle {
 .pf-v5-c-form-control > :is([autocomplete='one-time-code'], #recoveryCodeInput, #device_user_code) {
   font-family: var(--apiary-font-mono);
   letter-spacing: 0.04em;
+}
+/* PatternFly draws a field's edge, and that of the button at its end, with these. */
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after,
+.pf-v5-c-button.pf-m-control::after {
+  border-radius: inherit;
 }
 .pf-v5-c-form-control:focus-within {
   z-index: 1;
@@ -321,30 +327,30 @@ body > .theme-toggle {
   font-size: 0.875rem;
 }
 
-/* -- actions: ink on paper, no accent hue -- */
+/* -- actions: the one main button in the marker, the others filled with ink; no edge -- */
 .pf-v5-c-button {
-  --pf-v5-c-button--BorderRadius: 0;
+  --pf-v5-c-button--BorderRadius: 0.625rem;
   --pf-v5-c-button--FontWeight: 600;
-  --pf-v5-c-button--m-primary--BackgroundColor: var(--apiary-ink);
-  --pf-v5-c-button--m-primary--Color: var(--apiary-paper);
-  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--apiary-ink-soft);
-  --pf-v5-c-button--m-primary--hover--Color: var(--apiary-paper);
-  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--apiary-ink-soft);
-  --pf-v5-c-button--m-primary--focus--Color: var(--apiary-paper);
-  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--apiary-ink-soft);
-  --pf-v5-c-button--m-primary--active--Color: var(--apiary-paper);
-  --pf-v5-c-button--m-secondary--Color: var(--apiary-ink);
-  --pf-v5-c-button--m-secondary--BackgroundColor: var(--apiary-paper-over);
-  --pf-v5-c-button--m-secondary--after--BorderColor: var(--apiary-field-rule);
-  --pf-v5-c-button--m-secondary--hover--Color: var(--apiary-ink);
-  --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--apiary-paper-sunk);
-  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--apiary-ink);
-  --pf-v5-c-button--m-secondary--focus--Color: var(--apiary-ink);
-  --pf-v5-c-button--m-secondary--focus--BackgroundColor: var(--apiary-paper-sunk);
-  --pf-v5-c-button--m-secondary--focus--after--BorderColor: var(--apiary-ink);
-  --pf-v5-c-button--m-secondary--active--Color: var(--apiary-ink);
-  --pf-v5-c-button--m-secondary--active--BackgroundColor: var(--apiary-paper-sunk);
-  --pf-v5-c-button--m-secondary--active--after--BorderColor: var(--apiary-ink);
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--apiary-mark);
+  --pf-v5-c-button--m-primary--Color: var(--apiary-on-mark);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: color-mix(in srgb, var(--apiary-mark) 86%, var(--apiary-on-mark));
+  --pf-v5-c-button--m-primary--hover--Color: var(--apiary-on-mark);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: color-mix(in srgb, var(--apiary-mark) 86%, var(--apiary-on-mark));
+  --pf-v5-c-button--m-primary--focus--Color: var(--apiary-on-mark);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: color-mix(in srgb, var(--apiary-mark) 86%, var(--apiary-on-mark));
+  --pf-v5-c-button--m-primary--active--Color: var(--apiary-on-mark);
+  --pf-v5-c-button--m-secondary--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-secondary--BackgroundColor: var(--apiary-ink);
+  --pf-v5-c-button--m-secondary--after--BorderColor: transparent;
+  --pf-v5-c-button--m-secondary--hover--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-secondary--hover--after--BorderColor: transparent;
+  --pf-v5-c-button--m-secondary--focus--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-secondary--focus--BackgroundColor: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-secondary--focus--after--BorderColor: transparent;
+  --pf-v5-c-button--m-secondary--active--Color: var(--apiary-paper);
+  --pf-v5-c-button--m-secondary--active--BackgroundColor: var(--apiary-ink-soft);
+  --pf-v5-c-button--m-secondary--active--after--BorderColor: transparent;
   --pf-v5-c-button--m-link--Color: var(--apiary-ink);
   --pf-v5-c-button--m-link--hover--Color: var(--apiary-ink);
   --pf-v5-c-button--m-link--focus--Color: var(--apiary-ink);
@@ -370,10 +376,27 @@ body > .theme-toggle {
 }
 /* The same in the states the parent keys to the pointer alone. */
 .pf-v5-c-button.pf-m-primary:is(:hover, :focus-visible) {
-  background-color: var(--apiary-ink-soft);
+  background-color: color-mix(in srgb, var(--apiary-mark) 86%, var(--apiary-on-mark));
 }
 .pf-v5-c-button.pf-m-secondary:is(:hover, :focus-visible) {
-  background-color: var(--apiary-paper-sunk);
+  background-color: var(--apiary-ink-soft);
+}
+/* The marker is pale on white paper: more contrast draws its edge. */
+@media (prefers-contrast: more) {
+  .pf-v5-c-button.pf-m-primary {
+    outline: 1px solid var(--apiary-ink);
+  }
+}
+/* A field and the button at its end are one shape. */
+.pf-v5-c-input-group > .pf-v5-c-input-group__item:not(:last-child) > .pf-v5-c-form-control {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.pf-v5-c-button.pf-m-control {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0.625rem;
+  border-end-end-radius: 0.625rem;
+  border-end-start-radius: 0;
 }
 .pf-v5-c-button:disabled,
 .pf-v5-c-button.pf-m-disabled {
@@ -406,7 +429,7 @@ a:focus-visible {
   inset-inline-end: 0;
   min-width: 0;
   padding: 0.25rem 0.5rem;
-  border-radius: 0;
+  border-radius: 0.375rem;
   background: var(--apiary-ink);
   box-shadow: none;
   color: var(--apiary-paper);
@@ -554,7 +577,7 @@ a:focus-visible {
   margin: 0.625rem 0;
   padding: 0.75rem;
   border: 1px solid var(--apiary-rule);
-  border-radius: 0;
+  border-radius: 0.375rem;
   background: white;
   box-shadow: none;
 }
