@@ -12,6 +12,7 @@
   "verifyEmail": false,
   "loginWithEmailAllowed": true,
   "bruteForceProtected": true,
+  "quickLoginCheckMilliSeconds": 0,
   "editUsernameAllowed": false,
   "otpPolicyType": "totp",
   "otpPolicyAlgorithm": "HmacSHA256",
