@@ -22,3 +22,7 @@ realm policy, secrets, and migration material are intentionally absent from
 this public presentation-only repository.
 
 See [docs/THEME-GUIDE.md](docs/THEME-GUIDE.md) before changing theme assets.
+
+## Bugs, ideas and questions
+
+Read [how to open an issue](https://github.com/Xore-Inc/.github/blob/main/HOW-TO-OPEN-AN-ISSUE.md) first. Only the team opens pull requests.
